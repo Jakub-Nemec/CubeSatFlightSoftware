@@ -56,25 +56,25 @@ open cmake-build-coverage/coverage_html/index.html
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                         FlightLoop  (100 Hz)                        │
-│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌──────────────────┐  │
-│  │Environment│  │  Sensors  │  │Estimation│  │    Control       │  │
-│  │          │  │           │  │          │  │                  │  │
-│  │ OrbitModel│  │ Gyroscope │  │  TRIAD   │  │ BDotController   │  │
-│  │ B-field  │  │Magnetomtr │  │  EKF     │  │ QuaternionCtrl   │  │
-│  │ GravGrad │  │ SunSensor │  │ (MEKF)   │  │ PIDController    │  │
-│  │ AeroDrag │  │StarTracker│  │          │  │                  │  │
-│  └──────────┘  └───────────┘  └──────────┘  └──────────────────┘  │
+│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌──────────────────┐    │
+│  │Environment│  │  Sensors  │  │Estimation│  │    Control      │    │
+│  │          │  │           │  │          │  │                  │    │
+│  │ OrbitModel│  │ Gyroscope │  │  TRIAD   │  │ BDotController  │    │
+│  │ B-field  │  │Magnetomtr │  │  EKF     │  │ QuaternionCtrl   │    │
+│  │ GravGrad │  │ SunSensor │  │ (MEKF)   │  │ PIDController    │    │
+│  │ AeroDrag │  │StarTracker│  │          │  │                  │    │
+│  └──────────┘  └───────────┘  └──────────┘  └──────────────────┘    │
 │                                                                     │
-│  ┌──────────────────────────────────────────────────────────────┐  │
-│  │                    Actuators                                  │  │
-│  │   ReactionWheel ×3  (X/Y/Z axes)    Magnetorquer (3-axis)   │  │
-│  └──────────────────────────────────────────────────────────────┘  │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │                    Actuators                                 │   │
+│  │   ReactionWheel ×3  (X/Y/Z axes)    Magnetorquer (3-axis)    │   │
+│  └──────────────────────────────────────────────────────────────┘   │
 │                                                                     │
-│  ┌────────────┐  ┌──────────────┐  ┌─────────────────────────┐   │
-│  │  Scheduler │  │ FaultManager │  │  ADCSMode state machine  │   │
-│  │  100 Hz    │  │  + SafeMode  │  │  DETUMBLING→SAFE→COARSE  │   │
-│  │  overrun ✓ │  │  + Watchdog  │  │  →FINE_POINTING          │   │
-│  └────────────┘  └──────────────┘  └─────────────────────────┘   │
+│  ┌────────────┐  ┌──────────────┐  ┌─────────────────────────┐      │
+│  │  Scheduler │  │ FaultManager │  │  ADCSMode state machine │      │
+│  │  100 Hz    │  │  + SafeMode  │  │  DETUMBLING→SAFE→COARSE │      │
+│  │  overrun ✓ │  │  + Watchdog  │  │  →FINE_POINTING         │      │
+│  └────────────┘  └──────────────┘  └─────────────────────────┘      │
 └─────────────────────────────────────────────────────────────────────┘
 
 src/
