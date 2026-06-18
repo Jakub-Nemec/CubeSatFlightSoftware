@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/Users/kjoko/Developer/Project/CubeSat-Flight-Software/build",
+  "command": "/usr/bin/c++  -I/Users/kjoko/Developer/Project/CubeSat-Flight-Software/src -O3 -DNDEBUG -std=c++20 -arch arm64 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wcast-align -Woverloaded-virtual -Wno-unused-parameter -o CMakeFiles/cubesat_sim.dir/src/main.cpp.o -c /Users/kjoko/Developer/Project/CubeSat-Flight-Software/src/main.cpp",
+  "file": "/Users/kjoko/Developer/Project/CubeSat-Flight-Software/src/main.cpp",
+  "output": "CMakeFiles/cubesat_sim.dir/src/main.cpp.o"
+}
+]

@@ -1,0 +1,852 @@
+{
+  "tests": 132,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "Vector3",
+      "tests": 10,
+      "testsuite": [
+        {
+          "name": "DefaultConstructorIsZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 12
+        },
+        {
+          "name": "AdditionWithinFrame",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 19
+        },
+        {
+          "name": "ScalarMultiplication",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 31
+        },
+        {
+          "name": "LeftScalarMultiplication",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 39
+        },
+        {
+          "name": "DotProduct",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 45
+        },
+        {
+          "name": "CrossProduct",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 52
+        },
+        {
+          "name": "Norm",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 61
+        },
+        {
+          "name": "Normalized",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 66
+        },
+        {
+          "name": "Negation",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 74
+        },
+        {
+          "name": "Subtraction",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Vector3Tests.cpp",
+          "line": 82
+        }
+      ]
+    },
+    {
+      "name": "Matrix3",
+      "tests": 8,
+      "testsuite": [
+        {
+          "name": "IdentityMultiply",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 7
+        },
+        {
+          "name": "VectorMultiply",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 16
+        },
+        {
+          "name": "Transpose",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 25
+        },
+        {
+          "name": "Determinant",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 33
+        },
+        {
+          "name": "Trace",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 38
+        },
+        {
+          "name": "InverseProduct",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 43
+        },
+        {
+          "name": "ScalarMultiply",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 53
+        },
+        {
+          "name": "TransposeIsOrthogonalForRotation",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/Matrix3Tests.cpp",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "name": "Quaternion",
+      "tests": 8,
+      "testsuite": [
+        {
+          "name": "IdentityRotatesVectorUnchanged",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 11
+        },
+        {
+          "name": "Norm",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 20
+        },
+        {
+          "name": "NormalizedHasUnitNorm",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "ConjugateInverts",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 31
+        },
+        {
+          "name": "Composition",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 45
+        },
+        {
+          "name": "FromAxisAngle90DegreesZ",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 57
+        },
+        {
+          "name": "RoundTripThroughRotationMatrix",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 68
+        },
+        {
+          "name": "NormConservationAfterManyRotations",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/QuaternionTests.cpp",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "name": "RK4",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "HarmonicOscillatorOneperiod",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/RK4Tests.cpp",
+          "line": 23
+        },
+        {
+          "name": "HarmonicOscillatorMidpoint",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/RK4Tests.cpp",
+          "line": 42
+        },
+        {
+          "name": "ExponentialDecay",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Math\/RK4Tests.cpp",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "name": "Constants",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "FlightLoopConsistency",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Common\/ConstantsTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "MuEarthPositive",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Common\/ConstantsTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "REarthInRange",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Common\/ConstantsTests.cpp",
+          "line": 16
+        },
+        {
+          "name": "EarthDipoleMomentPositive",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Common\/ConstantsTests.cpp",
+          "line": 22
+        },
+        {
+          "name": "CircularOrbitPeriodFormula",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Common\/ConstantsTests.cpp",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "name": "InertiaTensor",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "DiagonalIsSymmetric",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 10
+        },
+        {
+          "name": "DiagonalIsPositiveDefinite",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "FullTensorIsSymmetric",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 20
+        },
+        {
+          "name": "FullTensorIsPositiveDefinite",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "InverseProduct",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "name": "RigidBody3D",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "AngularMomentumConserved",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 47
+        },
+        {
+          "name": "QuaternionNormConserved",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 65
+        },
+        {
+          "name": "NoTorqueNoMotion",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 79
+        },
+        {
+          "name": "KineticEnergyConserved",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Dynamics\/RigidBody3DTests.cpp",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "name": "OrbitModel",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "CircularOrbitConstantRadius",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/OrbitModelTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "CircularOrbitPeriod",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/OrbitModelTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "PeriodAfterOneFull",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/OrbitModelTests.cpp",
+          "line": 36
+        },
+        {
+          "name": "VelocityMagnitudeCircular",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/OrbitModelTests.cpp",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "name": "GravityGradient",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RestoringTorqueCoefficient",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/OrbitModelTests.cpp",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "name": "EarthMagneticField",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "FieldIsNonZeroAtLEO",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/EarthMagneticFieldTests.cpp",
+          "line": 10
+        },
+        {
+          "name": "FieldDecreaseWithAltitude",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/EarthMagneticFieldTests.cpp",
+          "line": 17
+        },
+        {
+          "name": "FieldInTeslaRange",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/EarthMagneticFieldTests.cpp",
+          "line": 28
+        },
+        {
+          "name": "ECIFieldNonZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Environment\/EarthMagneticFieldTests.cpp",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "name": "ReactionWheel",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "InitialSpeedIsZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 16
+        },
+        {
+          "name": "TorqueChangesSpeed",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 21
+        },
+        {
+          "name": "SaturationDetected",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 30
+        },
+        {
+          "name": "FaultInjection",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 41
+        },
+        {
+          "name": "ReactionTorqueOpposesCommand",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 53
+        },
+        {
+          "name": "SystemAngularMomentumConserved",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 64
+        },
+        {
+          "name": "ResetClearsState",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/ReactionWheelTests.cpp",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "name": "Magnetorquer",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "TorqueIsZeroWithZeroField",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/MagnetorquerTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "TorqueIsMCrossB",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/MagnetorquerTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "DipoleClamped",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/MagnetorquerTests.cpp",
+          "line": 27
+        },
+        {
+          "name": "FaultReturnsZeroTorque",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Actuators\/MagnetorquerTests.cpp",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "name": "Gyroscope",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "MeasurementNearTruth",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/GyroscopeTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "FaultInjectsInvalidMeasurement",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/GyroscopeTests.cpp",
+          "line": 32
+        },
+        {
+          "name": "NoiseStatisticsMatchParams",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/GyroscopeTests.cpp",
+          "line": 43
+        },
+        {
+          "name": "DeterministicWithSameSeed",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/GyroscopeTests.cpp",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "name": "Magnetometer",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "MeasurementNearTruth",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/MagnetometerTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "FaultInvalidatesMeasurement",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/MagnetometerTests.cpp",
+          "line": 24
+        },
+        {
+          "name": "Deterministic",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/MagnetometerTests.cpp",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "name": "SunSensor",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "MeasurementUnitVector",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/SunSensorTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "SunNotVisibleFlagsProperly",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/SunSensorTests.cpp",
+          "line": 22
+        },
+        {
+          "name": "FaultInvalidates",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Sensors\/SunSensorTests.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "name": "TRIAD",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "IdentityAttitude",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/TRIADTests.cpp",
+          "line": 9
+        },
+        {
+          "name": "KnownRotation90Z",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/TRIADTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "ResultIsUnitQuaternion",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/TRIADTests.cpp",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "name": "EKF",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "InitialAttitudeIsIdentity",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/EKFTests.cpp",
+          "line": 23
+        },
+        {
+          "name": "UpdateDoesNotDivergePWithZeroMotion",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/EKFTests.cpp",
+          "line": 30
+        },
+        {
+          "name": "ConvergesFromWrongInitialAttitude",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/EKFTests.cpp",
+          "line": 55
+        },
+        {
+          "name": "CovarianceTraceDecreases",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/EKFTests.cpp",
+          "line": 102
+        },
+        {
+          "name": "EstimatedAttitudeHasUnitNorm",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Estimation\/EKFTests.cpp",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "name": "PIDController",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "ProportionalOutput",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/PIDControllerTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "IntegralAccumulates",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/PIDControllerTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "OutputClamped",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/PIDControllerTests.cpp",
+          "line": 26
+        },
+        {
+          "name": "ResetClearsIntegral",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/PIDControllerTests.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "name": "PIDController3",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "ThreeAxisIndependent",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/PIDControllerTests.cpp",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "name": "QuaternionController",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "ZeroErrorZeroTorque",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/QuaternionControllerTests.cpp",
+          "line": 19
+        },
+        {
+          "name": "OutputClampedToMaxTorque",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/QuaternionControllerTests.cpp",
+          "line": 28
+        },
+        {
+          "name": "SmallErrorSmallTorque",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/QuaternionControllerTests.cpp",
+          "line": 43
+        },
+        {
+          "name": "ClosedLoopStabilizesAttitude",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/QuaternionControllerTests.cpp",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "name": "BDotController",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "FirstCallReturnsZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/BDotControllerTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "ComputesDipoleFromBDot",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/BDotControllerTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "OutputClamped",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/BDotControllerTests.cpp",
+          "line": 31
+        },
+        {
+          "name": "ResetClearsState",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Control\/BDotControllerTests.cpp",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "name": "Scheduler",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "NoOverrunAtNominalRate",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/SchedulerTests.cpp",
+          "line": 6
+        },
+        {
+          "name": "SimTimeAccumulates",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/SchedulerTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "OverrunDetectedWhenSlowStep",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/SchedulerTests.cpp",
+          "line": 22
+        },
+        {
+          "name": "ResetClearsCounters",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/SchedulerTests.cpp",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "name": "FlightLoop",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "StartsInDetumblingMode",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 39
+        },
+        {
+          "name": "StepReturnsTrueAtNominalRate",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 44
+        },
+        {
+          "name": "StatePositionNonZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 51
+        },
+        {
+          "name": "RunNStepsDoesNotCrash",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 58
+        },
+        {
+          "name": "OverrunCounterInitiallyZero",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 63
+        },
+        {
+          "name": "FaultInjectionDoesNotCrash",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 68
+        },
+        {
+          "name": "StepDoesNotAllocateHeap",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Core\/FlightLoopTests.cpp",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "name": "FaultManager",
+      "tests": 6,
+      "testsuite": [
+        {
+          "name": "NoFaultInitially",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 6
+        },
+        {
+          "name": "ReportFaultSetsActive",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 11
+        },
+        {
+          "name": "ClearFaultRemovesActive",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 18
+        },
+        {
+          "name": "PrimaryFaultIsFirstReported",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "ResetClearsAll",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 32
+        },
+        {
+          "name": "MultipleFaultsActive",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/FaultManagerTests.cpp",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "name": "SafeMode",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "NoFaultNoActivation",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/SafeModeTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "ActivatesOnFault",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/SafeModeTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "ActivateReturnsSafeMode",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/SafeModeTests.cpp",
+          "line": 18
+        },
+        {
+          "name": "NoActivationAfterFaultCleared",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/FlightSoftware\/SafeModeTests.cpp",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "name": "TelemetryPacket",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "DefaultAPID",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/TelemetryPacketTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "CreateSetsSequenceCount",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/TelemetryPacketTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "FixedSizeNoHeap",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/TelemetryPacketTests.cpp",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "name": "CommandHandler",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "NOOPSucceeds",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/CommandHandlerTests.cpp",
+          "line": 8
+        },
+        {
+          "name": "CountIncrementsPerDispatch",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/CommandHandlerTests.cpp",
+          "line": 19
+        },
+        {
+          "name": "ResetFaultCommand",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Telemetry\/CommandHandlerTests.cpp",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "name": "DetumblingScenario",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "AngularVelocityDecreasesOverTime",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/DetumblingScenarioTests.cpp",
+          "line": 9
+        },
+        {
+          "name": "StartsInDetumblingMode",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/DetumblingScenarioTests.cpp",
+          "line": 29
+        },
+        {
+          "name": "NoNaNInState",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/DetumblingScenarioTests.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "name": "NominalMission",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "OrbitRadiusStable",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/NominalMissionTests.cpp",
+          "line": 9
+        },
+        {
+          "name": "QuaternionNormStaysUnity",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/NominalMissionTests.cpp",
+          "line": 26
+        },
+        {
+          "name": "NoOverrunsAtNominalRate",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/NominalMissionTests.cpp",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "name": "SafeModeScenario",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "GyroFaultTriggersSafeMode",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/SafeModeScenarioTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "NoFaultNoSafeMode",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/SafeModeScenarioTests.cpp",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "name": "WheelFailureScenario",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "WheelFaultDoesNotCrash",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/WheelFailureScenarioTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "StateRemainsFinite",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/WheelFailureScenarioTests.cpp",
+          "line": 24
+        },
+        {
+          "name": "TicksIncrement",
+          "file": "\/Users\/kjoko\/Developer\/Project\/CubeSat-Flight-Software\/tests\/Integration\/WheelFailureScenarioTests.cpp",
+          "line": 39
+        }
+      ]
+    }
+  ]
+}

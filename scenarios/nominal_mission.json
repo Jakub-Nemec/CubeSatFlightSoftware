@@ -1,0 +1,23 @@
+{
+  "name": "Nominal Mission Scenario",
+  "description": "Satellite in fine-pointing mode, orbiting without faults. Validates orbit stability, EKF convergence, and attitude control over 10 minutes.",
+  "duration_s": 600,
+  "dt_s": 0.01,
+  "orbit": {
+    "altitude_m": 500000,
+    "type": "circular"
+  },
+  "initial_state": {
+    "angular_velocity_rad_s": [0.0, 0.0, 0.0],
+    "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
+  },
+  "initial_mode": "FINE_POINTING",
+  "target_attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0],
+  "fault_injections": [],
+  "success_criteria": {
+    "orbit_radius_drift_max_fraction": 0.001,
+    "attitude_error_max_deg": 5.0,
+    "overrun_count_max": 0
+  },
+  "telemetry_output": "telemetry/nominal_mission.csv"
+}

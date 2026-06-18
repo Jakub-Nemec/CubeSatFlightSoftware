@@ -1,0 +1,29 @@
+{
+  "name": "Reaction Wheel Failure Scenario",
+  "description": "One reaction wheel fails mid-mission. The satellite must detect saturation/fault, degrade gracefully, and not crash. Attitude control degrades but state remains finite.",
+  "duration_s": 300,
+  "dt_s": 0.01,
+  "orbit": {
+    "altitude_m": 450000,
+    "type": "circular"
+  },
+  "initial_state": {
+    "angular_velocity_rad_s": [0.0, 0.0, 0.0],
+    "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
+  },
+  "initial_mode": "FINE_POINTING",
+  "target_attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0],
+  "fault_injections": [
+    {
+      "component": "reaction_wheel_x",
+      "fault_type": "hard_failure",
+      "time_s": 60.0
+    }
+  ],
+  "success_criteria": {
+    "no_crash": true,
+    "state_must_be_finite": true,
+    "ticks_must_increment": true
+  },
+  "telemetry_output": "telemetry/wheel_failure.csv"
+}

@@ -1,0 +1,26 @@
+PROJECT_NAME           = "CubeSat Flight Software Simulator"
+PROJECT_NUMBER         = 1.0.0
+PROJECT_BRIEF          = "Frame-safe, zero-allocation CubeSat ADCS simulator"
+OUTPUT_DIRECTORY       = docs/doxygen
+INPUT                  = src README.md
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.cpp *.md
+EXCLUDE_PATTERNS       = */cmake-build*
+USE_MDFILE_AS_MAINPAGE = README.md
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HTML_OUTPUT            = html
+HTML_DYNAMIC_SECTIONS  = YES
+
+HAVE_DOT               = NO
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+
+WARN_IF_UNDOCUMENTED   = NO
+QUIET                  = YES
+WARNINGS               = YES

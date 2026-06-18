@@ -1,0 +1,28 @@
+{
+  "name": "Safe Mode Scenario",
+  "description": "Gyroscope fault is injected at t=30 s. System must detect the fault, transition to SAFE_MODE, and continue operating without crash.",
+  "duration_s": 120,
+  "dt_s": 0.01,
+  "orbit": {
+    "altitude_m": 400000,
+    "type": "circular"
+  },
+  "initial_state": {
+    "angular_velocity_rad_s": [0.0, 0.0, 0.0],
+    "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
+  },
+  "initial_mode": "COARSE_POINTING",
+  "fault_injections": [
+    {
+      "component": "gyroscope",
+      "fault_type": "hard_failure",
+      "time_s": 30.0
+    }
+  ],
+  "success_criteria": {
+    "mode_must_reach": "SAFE_MODE",
+    "no_crash": true,
+    "state_must_be_finite": true
+  },
+  "telemetry_output": "telemetry/safe_mode.csv"
+}
