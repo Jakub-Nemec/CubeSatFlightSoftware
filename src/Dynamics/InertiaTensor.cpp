@@ -1,6 +1,6 @@
 #include "InertiaTensor.h"
-#include <cassert>
 #include <cmath>
+#include <stdexcept>
 
 namespace cubesat {
 
@@ -19,7 +19,12 @@ InertiaTensor InertiaTensor::full(double Ixx, double Iyy, double Izz,
     return InertiaTensor{I};
 }
 
-InertiaTensor::InertiaTensor(const Matrix3& I) : I_(I), Iinv_(I.inverse()) {}
+InertiaTensor::InertiaTensor(const Matrix3& I) : I_(I), Iinv_(I.inverse()) {
+    // Enforce the documented invariants.  Construction happens once at
+    // start-up, never in the hot path, so throwing here is acceptable.
+    if (!isSymmetric() || !isPositiveDefinite())
+        throw std::invalid_argument("InertiaTensor must be symmetric positive definite");
+}
 
 Vector3<BodyFrame> InertiaTensor::multiply(const Vector3<BodyFrame>& omega) const {
     return I_ * omega;

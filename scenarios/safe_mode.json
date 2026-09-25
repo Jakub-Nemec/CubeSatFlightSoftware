@@ -1,27 +1,25 @@
 {
   "name": "Safe Mode Scenario",
-  "description": "Gyroscope fault is injected at t=30 s. System must detect the fault, transition to SAFE_MODE, and continue operating without crash.",
-  "duration_s": 120,
+  "description": "Starting in fine pointing, the gyroscope fails at t=60 s. FDIR latches the fault and drops to SAFE_MODE. The gyro recovers at t=120 s; ground sends RESET_FAULT at t=150 s and the ADCS works its way back to FINE_POINTING.",
+  "duration_s": 600,
   "dt_s": 0.01,
-  "orbit": {
-    "altitude_m": 400000,
-    "type": "circular"
-  },
+  "orbit": { "type": "circular", "altitude_m": 400000, "inclination_deg": 51.6 },
   "initial_state": {
     "angular_velocity_rad_s": [0.0, 0.0, 0.0],
     "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
   },
-  "initial_mode": "COARSE_POINTING",
+  "initial_mode": "FINE_POINTING",
   "fault_injections": [
-    {
-      "component": "gyroscope",
-      "fault_type": "hard_failure",
-      "time_s": 30.0
-    }
+    { "component": "gyroscope", "fault_type": "hard_failure", "time_s": 60.0 },
+    { "component": "gyroscope", "fault_type": "recovery",     "time_s": 120.0 }
+  ],
+  "commands": [
+    { "time_s": 150.0, "command": "RESET_FAULT" }
   ],
   "success_criteria": {
     "mode_must_reach": "SAFE_MODE",
-    "no_crash": true,
+    "mode_reached_by_s": 61,
+    "final_mode": "FINE_POINTING",
     "state_must_be_finite": true
   },
   "telemetry_output": "telemetry/safe_mode.csv"

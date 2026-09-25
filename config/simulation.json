@@ -1,0 +1,99 @@
+{
+  // Complete default configuration of the simulator.  Every key is optional;
+  // the values below are the built-in defaults (running cubesat_sim without a
+  // scenario file gives the same result).  Scenario files in scenarios/ use
+  // the same schema and only override what they need.
+  // Comments are allowed (// and /* */).  Unknown keys are rejected.
+
+  "name": "Default mission",
+  "description": "3U CubeSat after deployment: B-dot detumbling, then slew to the target attitude and fine pointing on reaction wheels.",
+  "duration_s": 3600,
+  "dt_s": 0.01,
+  "loop_rate_hz": 100,
+  "seed": 1,
+
+  "orbit": {
+    "type": "circular",
+    "altitude_m": 400000,
+    "inclination_deg": 51.6
+  },
+
+  "environment": {
+    "gravity_gradient": true,
+    "aero_drag": true,
+    "eclipse": true,
+    "atmospheric_density_kg_m3": 3e-12,
+    "drag_coefficient": 2.2,
+    "drag_area_m2": 0.03,
+    "cop_offset_m": [0.005, 0.002, 0.01],
+    "magnetic_field": {
+      "model": "tilted_dipole",      // or "axial_dipole"
+      "earth_rotation": true
+    }
+  },
+
+  "spacecraft": {
+    "inertia_kgm2": [0.05, 0.06, 0.08]
+  },
+
+  "initial_state": {
+    "angular_velocity_rad_s": [0.10, -0.06, 0.05],
+    "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
+  },
+  "initial_mode": "DETUMBLING",
+  "target_attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0],
+
+  "sensors": {
+    "gyro":         { "noise_rad_s": 1e-4, "bias_random_walk": 1e-5, "initial_bias_rad_s": 0.0 },
+    "magnetometer": { "noise_T": 1e-8 },
+    "sun_sensor":   { "noise_rad": 5e-3 },
+    "star_tracker": { "enabled": true, "noise_rad": 1e-4, "update_rate_hz": 5, "max_rate_rad_s": 0.035 }
+  },
+
+  "actuators": {
+    "reaction_wheel": { "inertia_kgm2": 2e-5, "max_speed_rad_s": 600, "max_torque_Nm": 0.002 },
+    "magnetorquer":   { "max_dipole_Am2": 0.2 }
+  },
+
+  "control": {
+    "bdot_gain": 2e5,
+    "safe_mode_bdot_scale": 1.0,
+    "pointing_kp": 3e-3,
+    "pointing_kd": 2.5e-2,
+    "max_slew_rate_rad_s": 0.02,
+    "desat_gain": 5e-3,
+    "modes": {
+      "detumble_exit_rate_rad_s": 0.02,
+      "detumble_entry_rate_rad_s": 0.05,
+      "fine_entry_deg": 2.0,
+      "fine_exit_deg": 5.0,
+      "fine_entry_rate_rad_s": 0.005,
+      "min_dwell_s": 10
+    }
+  },
+
+  "timing": {
+    "check_timing": true,
+    "watchdog_max_overruns": 5
+  },
+
+  // Scripted events, e.g.
+  //   { "time_s": 30, "component": "gyroscope", "fault_type": "hard_failure" }
+  //   components: gyroscope, magnetometer, sun_sensor, star_tracker,
+  //               reaction_wheel_x/y/z, magnetorquer
+  //   fault_type: hard_failure | recovery
+  "fault_injections": [],
+
+  // Scripted ground commands, e.g.
+  //   { "time_s": 90, "command": "RESET_FAULT" }
+  //   { "time_s": 10, "command": "SET_TARGET_ATT", "params": [0.924, 0, 0, 0.383] }
+  "commands": [],
+
+  "success_criteria": {
+    "state_must_be_finite": true
+  },
+
+  "telemetry_output": "telemetry/telemetry.csv",
+  "telemetry_interval_s": 1.0,
+  "fine_settle_time_s": 60
+}

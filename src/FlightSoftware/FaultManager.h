@@ -12,6 +12,8 @@ enum class FaultType : uint8_t {
     SUN_FAILURE     = 3,
     WHEEL_SATURATED = 4,
     WHEEL_FAILURE   = 5,
+    WATCHDOG        = 6,  // flight loop repeatedly missed its deadline
+    STAR_TRACKER_FAILURE = 7,
 };
 
 struct FaultStatus {

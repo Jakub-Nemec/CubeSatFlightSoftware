@@ -81,7 +81,7 @@ def plot(df: pd.DataFrame, out_path: Path) -> None:
     # --- Panel 1: Angular velocity magnitude ---
     ax = axes[0]
     ax.plot(t, omega_mag, color="steelblue", linewidth=1.2, label="|ω|")
-    ax.axhline(0.05, color="tomato", linestyle="--", linewidth=0.9, label="0.05 rad/s threshold")
+    ax.axhline(0.02, color="tomato", linestyle="--", linewidth=0.9, label="0.02 rad/s detumble threshold")
     ax.set_ylabel("|ω|  (rad/s)")
     ax.set_title("Angular Velocity Magnitude (Detumbling Curve)")
     ax.legend(loc="upper right", fontsize=8)
@@ -117,8 +117,8 @@ def plot(df: pd.DataFrame, out_path: Path) -> None:
         ax.plot(t, df["rw_x"].values, linewidth=1.0, label="Wheel X", color="steelblue")
         ax.plot(t, df["rw_y"].values, linewidth=1.0, label="Wheel Y", color="darkorange")
         ax.plot(t, df["rw_z"].values, linewidth=1.0, label="Wheel Z", color="purple")
-        ax.axhline(500.0, color="tomato", linestyle="--", linewidth=0.9, label="±500 rad/s max")
-        ax.axhline(-500.0, color="tomato", linestyle="--", linewidth=0.9)
+        ax.axhline(600.0, color="tomato", linestyle="--", linewidth=0.9, label="±600 rad/s max")
+        ax.axhline(-600.0, color="tomato", linestyle="--", linewidth=0.9)
         ax.set_ylabel("Speed (rad/s)")
         ax.set_title("Reaction Wheel Speeds (momentum desaturation active in FINE_POINTING)")
         ax.legend(loc="upper right", fontsize=8)

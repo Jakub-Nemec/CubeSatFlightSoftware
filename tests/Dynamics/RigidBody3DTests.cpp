@@ -101,3 +101,37 @@ TEST(RigidBody3D, KineticEnergyConserved) {
 
     EXPECT_NEAR(E1 / E0, 1.0, 1e-6);
 }
+
+// With stored wheel momentum h_w and no torque, the total angular momentum
+// I·ω + h_w must be conserved in the inertial frame (gyroscopic coupling).
+TEST(RigidBody3D, TotalMomentumConservedWithWheelMomentum) {
+    const InertiaTensor I = InertiaTensor::diagonal(0.1, 0.05, 0.08);
+    RigidBody3D body{I};
+    SatelliteState state = makeState(0.1, -0.2, 0.15);
+    const Vector3<BodyFrame> h_w{0.01, 0.02, -0.005};
+    const Vector3<BodyFrame> zero{0, 0, 0};
+
+    auto totalInertial = [&](const SatelliteState& s) {
+        return s.attitude.rotate(body.angularMomentum(s) + h_w);
+    };
+
+    const Vector3<InertialFrame> H0 = totalInertial(state);
+    for (int i = 0; i < 1000; ++i)
+        body.step(state, zero, 0.01, h_w);
+    const Vector3<InertialFrame> H1 = totalInertial(state);
+
+    EXPECT_NEAR((H1 - H0).norm(), 0.0, 1e-9);
+
+    // Without the ω × h_w term the body momentum alone would be conserved
+    // instead — make sure the coupling actually changes the motion.
+    SatelliteState uncoupled = makeState(0.1, -0.2, 0.15);
+    for (int i = 0; i < 1000; ++i)
+        body.step(uncoupled, zero, 0.01);
+    EXPECT_GT((uncoupled.angularVelocity - state.angularVelocity).norm(), 1e-3);
+}
+
+TEST(InertiaTensor, RejectsNonPositiveDefinite) {
+    EXPECT_THROW((void)InertiaTensor::diagonal(0.1, 0.0, 0.1), std::invalid_argument);
+    EXPECT_THROW((void)InertiaTensor::diagonal(0.1, -0.05, 0.1), std::invalid_argument);
+    EXPECT_NO_THROW((void)InertiaTensor::diagonal(0.1, 0.05, 0.08));
+}

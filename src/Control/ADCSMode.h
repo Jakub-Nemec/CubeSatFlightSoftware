@@ -11,29 +11,42 @@ namespace cubesat {
 enum class ADCSMode : uint8_t {
     DETUMBLING      = 0,  // B-dot detumbling — first mode after separation
     SAFE_MODE       = 1,  // Attitude maintained with minimum resources
-    COARSE_POINTING = 2,  // Coarse attitude control (PID on quaternion error)
+    COARSE_POINTING = 2,  // Slew to target on reaction wheels
     FINE_POINTING   = 3,  // High-accuracy pointing (EKF + quaternion controller)
 };
 
-// Mode transition conditions (evaluated by ADCSManager each cycle)
+inline constexpr int ADCS_MODE_COUNT = 4;
+
+// Mode transition thresholds.  Every forward transition has a matching
+// backward transition with a wider threshold (hysteresis), and a mode must be
+// held for at least minDwellS before a forward transition, so noise around a
+// threshold cannot make the state machine chatter.
+struct ModeThresholds {
+    double detumbleExitRate{0.02};    // [rad/s] |ω| below which detumbling is complete
+    double detumbleEntryRate{0.05};   // [rad/s] |ω| above which detumbling is re-entered
+    double fineEntryDeg{2.0};         // [deg]   pointing error to enter FINE_POINTING
+    double fineExitDeg{5.0};          // [deg]   pointing error to fall back to COARSE
+    double fineEntryRate{0.005};      // [rad/s] |ω| must also be this low to enter FINE
+    double minDwellS{10.0};           // [s]     minimum time in a mode before moving forward
+};
+
+// Inputs to the mode state machine, evaluated each cycle from *estimated* state.
 struct ModeConditions {
-    double angularVelocityNorm{0.0};   // [rad/s] current |ω|
-    double attitudeErrorDeg{0.0};      // [deg] pointing error
+    double angularVelocityNorm{0.0};   // [rad/s] estimated |ω|
+    double attitudeErrorDeg{0.0};      // [deg] estimated pointing error
+    double timeInModeS{0.0};           // [s] time spent in the current mode
     bool   estimatorConverged{false};
     bool   faultActive{false};
-
-    // Threshold constants
-    // 0.22 rad/s: practical ceiling achievable by B-dot against a dipole Earth B-field
-    // model at 400 km (orbital field variation creates a ~0.20 rad/s equilibrium floor).
-    // Reaction wheels complete the fine de-spin in COARSE/FINE_POINTING modes.
-    static constexpr double DETUMBLE_THRESHOLD   = 0.22;  // [rad/s] exit detumbling
-    static constexpr double COARSE_THRESHOLD_DEG = 5.0;   // [deg]   enter fine pointing
 };
 
 // Determine next mode given current mode and conditions.
 [[nodiscard]] ADCSMode transitionMode(ADCSMode current,
-                                       const ModeConditions& cond) noexcept;
+                                       const ModeConditions& cond,
+                                       const ModeThresholds& thr = ModeThresholds{}) noexcept;
 
-const char* adcsModeToString(ADCSMode m) noexcept;
+[[nodiscard]] const char* adcsModeToString(ADCSMode m) noexcept;
+
+// Parse a mode name ("DETUMBLING", "SAFE_MODE", …).  Returns false if unknown.
+[[nodiscard]] bool adcsModeFromString(const char* name, ADCSMode& out) noexcept;
 
 }  // namespace cubesat

@@ -26,3 +26,16 @@ TEST(SafeMode, NoActivationAfterFaultCleared) {
     fm.clearFault(FaultType::GYRO_FAILURE);
     EXPECT_FALSE(SafeMode::shouldActivate(fm));
 }
+
+TEST(SafeMode, WheelSaturationAloneDoesNotActivate) {
+    FaultManager fm;
+    fm.reportFault(FaultType::WHEEL_SATURATED, 1);
+    EXPECT_TRUE(fm.hasActiveFault());
+    EXPECT_FALSE(SafeMode::shouldActivate(fm));
+}
+
+TEST(SafeMode, WheelFailureActivates) {
+    FaultManager fm;
+    fm.reportFault(FaultType::WHEEL_FAILURE, 1);
+    EXPECT_TRUE(SafeMode::shouldActivate(fm));
+}

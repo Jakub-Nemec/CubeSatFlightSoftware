@@ -1,11 +1,22 @@
 cmake_minimum_required(VERSION 3.20)
-project(CubeSatFlightSoftware VERSION 1.0.0 LANGUAGES CXX)
+project(CubeSatFlightSoftware VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Compiler warnings — treat as errors
+# Extracted archive timestamps = extraction time (CMake ≥ 3.24; older versions
+# such as Ubuntu 22.04's 3.22 simply keep the old behaviour).
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+
+# Export compile_commands.json for IDE integration (CLion, clangd, clang-tidy).
+# Must be set before any target is created to apply to all of them.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Compiler warnings (treated as errors unless CUBESAT_WERROR=OFF)
+option(CUBESAT_WERROR "Treat compiler warnings as errors" ON)
 set(CUBESAT_WARNINGS
     -Wall
     -Wextra
@@ -16,6 +27,9 @@ set(CUBESAT_WARNINGS
     -Woverloaded-virtual
     -Wno-unused-parameter
 )
+if(CUBESAT_WERROR)
+    list(APPEND CUBESAT_WARNINGS -Werror)
+endif()
 
 # Sanitizers for test builds
 option(ENABLE_SANITIZERS "Enable ASan + UBSan" OFF)
@@ -32,19 +46,31 @@ FetchContent_Declare(
 )
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(googletest)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+
+# JSON parser for scenario / configuration files
+FetchContent_Declare(
+    nlohmann_json
+    URL      https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+)
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+FetchContent_MakeAvailable(googletest nlohmann_json)
 
 add_subdirectory(src)
 add_subdirectory(tests)
 
-# Export compile_commands.json for IDE integration (CLion, clangd, etc.)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 # Main executable
 add_executable(cubesat_sim src/main.cpp)
-target_link_libraries(cubesat_sim PRIVATE cubesat_core)
+target_link_libraries(cubesat_sim PRIVATE cubesat_scenario)
 target_include_directories(cubesat_sim PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_compile_options(cubesat_sim PRIVATE ${CUBESAT_WARNINGS})
+target_compile_options(cubesat_sim PRIVATE
+    ${CUBESAT_WARNINGS}
+    $<$<BOOL:${ENABLE_SANITIZERS}>:${CUBESAT_SANITIZER_FLAGS}>
+)
+if(ENABLE_SANITIZERS)
+    target_link_options(cubesat_sim PRIVATE ${CUBESAT_SANITIZER_FLAGS})
+endif()
 
 # ── Code coverage ────────────────────────────────────────────────────────────
 # Usage:

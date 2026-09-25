@@ -26,9 +26,10 @@ struct SunSensorMeasurement {
 };
 
 struct StarTrackerMeasurement {
-    Quaternion<BodyFrame, InertialFrame> attitude;  // estimated attitude
+    Quaternion<BodyFrame, InertialFrame> attitude;  // measured attitude
     double timestamp{0.0};
-    bool valid{false};  // must be set to true by the sensor model when a reading is available
+    bool valid{true};    // sensor healthy (false = hardware failure)
+    bool fresh{false};   // a new attitude solution was produced this tick
 };
 
 // Aggregated measurements for one flight loop tick

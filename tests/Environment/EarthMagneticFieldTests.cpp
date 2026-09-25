@@ -39,3 +39,45 @@ TEST(EarthMagneticField, ECIFieldNonZero) {
     const double B = EarthMagneticField::fieldECI(r).norm();
     EXPECT_GT(B, 1e-7);
 }
+
+TEST(EarthMagneticField, EquatorFieldPointsNorth) {
+    // Axial dipole: at the equator B is parallel to +Z (geographic north)
+    const auto p = EarthMagneticField::axialDipole();
+    const Vector3<InertialFrame> r{7e6, 0, 0};
+    const auto B = EarthMagneticField::fieldECI(r, 0.0, p);
+    EXPECT_GT(B.z(), 0.0);
+    EXPECT_NEAR(B.x(), 0.0, 1e-15);
+    EXPECT_NEAR(B.y(), 0.0, 1e-15);
+}
+
+TEST(EarthMagneticField, PoleFieldIsTwiceEquatorField) {
+    const auto p = EarthMagneticField::axialDipole();
+    const double Beq   = EarthMagneticField::fieldECI({7e6, 0, 0}, 0.0, p).norm();
+    const double Bpole = EarthMagneticField::fieldECI({0, 0, 7e6}, 0.0, p).norm();
+    EXPECT_NEAR(Bpole / Beq, 2.0, 1e-12);
+}
+
+TEST(EarthMagneticField, SurfaceFieldMatchesEarth) {
+    // |B| at the magnetic equator on the surface ≈ 30 µT
+    const auto p = EarthMagneticField::axialDipole();
+    const double B = EarthMagneticField::fieldECI({constants::R_EARTH, 0, 0}, 0.0, p).norm();
+    EXPECT_NEAR(B, 3.1e-5, 0.2e-5);
+}
+
+TEST(EarthMagneticField, DipoleIsTilted) {
+    const auto n = EarthMagneticField::northPoleECI(0.0);
+    const double tiltDeg = std::acos(n.z()) * constants::RAD2DEG;
+    EXPECT_NEAR(tiltDeg, 9.35, 0.05);
+}
+
+TEST(EarthMagneticField, TiltedFieldRotatesWithEarth) {
+    const Vector3<InertialFrame> r{7e6, 0, 0};
+    const auto B0 = EarthMagneticField::fieldECI(r, 0.0);
+    const auto B6h = EarthMagneticField::fieldECI(r, 6.0 * 3600.0);
+    EXPECT_GT((B6h - B0).norm(), 0.05 * B0.norm());
+
+    // One sidereal day later the field is back where it started
+    const double sidereal = constants::TWO_PI / constants::OMEGA_EARTH;
+    const auto B1d = EarthMagneticField::fieldECI(r, sidereal);
+    EXPECT_NEAR((B1d - B0).norm(), 0.0, 1e-12 * B0.norm() + 1e-18);
+}

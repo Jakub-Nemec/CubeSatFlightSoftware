@@ -9,6 +9,8 @@ namespace cubesat {
 class SafeMode {
 public:
     // Evaluate whether to enter/stay in SAFE_MODE given fault state.
+    // True for any hardware failure or watchdog trip; WHEEL_SATURATED and
+    // STAR_TRACKER_FAILURE alone do not count.
     [[nodiscard]] static bool shouldActivate(const FaultManager& faults) noexcept;
 
     // Enter safe mode: logs the transition and returns SAFE_MODE.

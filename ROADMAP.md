@@ -21,11 +21,12 @@ Tyto požadavky nejsou samostatný milník — jsou to **akceptační kritéria*
 musí splnit každý nový modul, jinak se nepovažuje za hotový.
 
 1. **Frame & unit safety.** Vektory, kvaterniony a fyzikální veličiny jsou
-   silně typované (`BodyVector`, `InertialVector`, `Radians`, `NewtonMeters`, …
-   v `Common/Units.h` + `Common/Types.h`). Sečíst vektory ze dvou různých
-   reference frames nesmí jít zkompilovat.
+   silně typované podle reference frame (`Vector3<BodyFrame>`,
+   `Quaternion<From, To>`, tagy v `Common/Types.h`). Sečíst vektory ze dvou
+   různých reference frames nesmí jít zkompilovat.
 2. **Determinismus.** Žádný `rand()`. Veškerý šum jde přes seedovatelný
-   `Common/Random.h` (`std::mt19937`). Stejný seed ⇒ bit-identický běh.
+   `Common/Random.h` (`std::mt19937_64` + vlastní Gaussovo rozdělení, aby běh
+   nezávisel na standardní knihovně). Stejný seed ⇒ bit-identický běh.
 3. **Zero-allocation hot path.** `FlightLoop::step()` a vše, co volá na 100 Hz,
    nealokuje na heapu. Ověřeno testem (override `operator new` v hot-path testu
    selže). Buffery jsou `std::array` / pre-alokované.
@@ -63,7 +64,7 @@ M0 Foundations
 - [x] clang-format + clang-tidy konfigurace v repu
 - [x] Test build se zapnutým ASan + UBSan
 - [x] GitLab CI: build → testy → sanitizers → coverage report
-- [x] Skeleton `Common/Units.h`, `Types.h`, `Random.h`, `Constants.h`
+- [x] Skeleton `Common/Types.h`, `Random.h`, `Constants.h`
 
 **Definition of Done:** ✅ projekt se sestaví, projde lint i sanitizery.
 
@@ -250,31 +251,86 @@ M0 Foundations
 
 ---
 
-## Výsledek: 132/132 testů prochází ✅
+## Milestone 16 — Realismus a robustnost (v1.1) ✅
+
+- [x] EKF: magnetometr skutečně v EKF, vazba bias–attitude v Φ, Joseph form, star tracker update, inicializace přes TRIAD
+- [x] FDIR zapojený do flight loopu: zablokované poruchy → SAFE_MODE, `RESET_FAULT`, watchdog z reálného měření doby kroku
+- [x] Flight software pracuje jen s odhadem a měřeními (žádný přístup k pravdivému stavu)
+- [x] Fyzika: naklopený dipól rotující se Zemí, inklinovaná orbita, ekliptika, zatmění, aerodynamický odpor, gyroskopická vazba kol
+- [x] Realistické aktuátory 3U CubeSatu (0,2 A·m², 2 mN·m / 12 mN·m·s) bez „×25“ zisků
+- [x] Stavový automat módů s hysterezí a minimální dobou setrvání; slew s omezením rychlosti
+- [x] Konfigurace a scénáře z JSON (`config/simulation.json`, `scenarios/`), kritéria úspěchu → exit code
+- [x] Příkazy: `SET_ADCS_MODE`, `ENABLE/DISABLE_ACTUATOR`, validace parametrů, odmítání nepodporovaných
+- [x] Telemetrie: ošetřené přetečení bufferu, jedna hlavička, `fault_mask`
+- [x] Testy: celé mise, Monte Carlo, determinismus, scénáře end-to-end přes CTest
+- [x] CI: `-Werror`, JUnit report, coverage (gcovr), cache závislostí
+
+**Definition of Done:** ✅ všechny scénáře projdou svými kritérii; Monte Carlo (30 náhodných počátečních podmínek) vždy dosáhne FINE_POINTING bez oscilací módů.
+
+---
+
+## Výsledek: 218/218 testů prochází ✅
 
 ```
 cmake --build cmake-build-debug --parallel
 ctest --test-dir cmake-build-debug/tests
-# → 100% tests passed, 0 tests failed out of 132
+# → 100% tests passed, 0 tests failed out of 218
 ```
 
 ---
 
 ## Známá omezení
 
-### EKF — drift biasu gyroskopu po t≈3300 s
+### ~~EKF — drift biasu gyroskopu po t≈3300 s~~ (opraveno)
 
-**Symptom:** Chyba postoje EKF narůstá na ~27° do t=6000 s, i když satelit zůstává v FINE_POINTING.
+**Symptom:** Chyba postoje narůstala na ~27° do t=6000 s, i když satelit zůstával v FINE_POINTING.
 
-**Příčina:** Zjednodušená blokově-diagonální matice přechodu Φ ignoruje člen `-I·dt` (vazba bias→att). Bez tohoto členu se blok P_ba (křížová kovariance attitude–bias) po ~3300 s zhroutí na ~0. Kalmanovo zesílení K[bias] → 0, odhad biasu se zmrazí a nekompenzovaný drift gyra se akumuluje.
+**Skutečná příčina (dvě chyby):**
+1. **Magnetometr se do EKF vůbec nedostal.** Měření v Teslách (~3e-5 T) dávalo inovační matici S ~ 1e-11 a det(S) ~ 1e-36, takže ochrana `det < 1e-30` každý update z magnetometru zahodila. EKF běžel jen ze slunečního senzoru a rotace kolem osy ke Slunci byla nepozorovatelná.
+2. **Φ bez vazby `-I·dt`** (bias → attitude). Křížová kovariance P_ba byla od začátku nulová, K[bias] = 0 a bias se nikdy neodhadoval (ne „zamrzl“, ale zůstal 0 po celou dobu).
 
-**Pokusy o opravu:**
-- Zvýšení `biasDrift` (1e-5 → 5e-4): bez účinku, P_ba se stále zhroutí
-- Přidání vazebního členu `-I·dt` do Φ + zvýšení `biasVar`: filtr zcela divergoval (chyba 180°) vlivem numerické nestability při velkém P_bb
-- Joseph form + biasVar=1e-3²: max. chyba snížena na 23°, ale P_ba zhroucení nezastaveno
-- Star tracker v EKF: testovací selhání a katastrofická nestabilita řízení (ω=94 rad/s) — EKF správně odhalil skutečnou velkou chybu postoje (~180°), ale PD controller linearizovaný pro malé úhly tuto korekci nezvládl
+Dřívější pokusy o plné Φ selhávaly právě proto, že filtr bez magnetometru neměl dostatek pozorovatelnosti.
 
-**Stav:** Neopraveno. Tento jev je inherentní omezení zjednodušeného MEKF se slabě pozorovatelnými senzory (pouze magnetometr + sun sensor). Satelit sleduje odhadovaný postoj (EKF), takže oba narůstají synchronně — kontrolní smyčka zůstává stabilní.
+**Oprava:** magnetometr se používá jako směrové měření (normalizované vektory, σ_dir = σ_B/|B|), Φ obsahuje vazbu `-I·dt`, update kovariance je v Josephově formě se symetrizací a `isConverged()` vychází z 1-σ nejistoty postoje (< 1°).
+
+**Výsledek:** chyba odhadu postoje < 0,01° ve FINE_POINTING, odhad biasu sleduje random walk gyra.
+
+### Zbývající zjednodušení
+
+- Onboard modely magnetického pole a Slunce jsou totožné s modely „pravdy“ (reálně by šlo o IGRF vs. skutečné pole).
+- Dipólový model pole místo IGRF; hustota atmosféry konstantní.
+- Kola nemají tření ani šum; magnetorquer neruší magnetometr (není časový multiplex).
+- Build na Linuxu (CI) nebyl ověřen lokálně — jen macOS / Apple Clang.
+
+---
+
+## Další práce (backlog)
+
+Nápady na pokračování, seřazené od nejbližších.  Rozdělení odpovídá plánu použít
+projekt jako základ bakalářské práce a na ni navazující inženýrské (diplomové)
+práce — diplomová práce musí přinést podstatně nový přínos a bakalářskou citovat.
+
+### Otevřené drobnosti
+- [ ] Vybrat licenci (`LICENSE` je prázdná)
+- [ ] Ověřit build a CI na Linuxu (první běh GitLab pipeline; riziko: jiná verze clangu + `-Werror`)
+- [ ] Commitnout změny v1.1 (zatím necommitnuté na `main`)
+
+### Kandidáti pro bakalářskou práci (dokončení a analýza současného stavu)
+- [ ] Rozbor a vyhodnocení současného simulátoru: dynamika, prostředí, senzory, MEKF, módy, FDIR
+- [ ] Monte Carlo analýza (počáteční rotace, natočení, šum) → statistika doby detumblingu a přesnosti míření
+- [ ] Citlivostní analýza parametrů (zisky B-dot, PD, desaturace; prahy módů)
+
+### Kandidáti pro inženýrskou práci (rozšíření)
+- [ ] **Tření reakčních kol** — viskózní + Coulombovo + stiction; vliv průchodu nulovou rychlostí na přesnost míření; kompenzace tření nebo biasovaná pracovní rychlost kol
+- [ ] IGRF model magnetického pole místo dipólu; proměnná hustota atmosféry
+- [ ] Oddělit palubní modely od „pravdy“ (dnes jsou totožné) a změřit vliv chyby modelu na EKF
+- [ ] Šum a nedokonalosti aktuátorů (kvantizace momentu, zpoždění, rušení magnetometru magnetorquerem → časový multiplex)
+- [ ] Pokročilejší řízení (MPC, nelineární / adaptivní regulátory) a srovnání s PD
+- [ ] Přenos flight softwaru na mikrokontrolér, hardware-in-the-loop
+
+> Pozn.: velkou část kódu vytvořil AI asistent (Claude).  V práci je potřeba to
+> uvést podle pravidel univerzity a domluvit s vedoucím; autor musí všemu rozumět
+> a umět to obhájit.
 
 ---
 
@@ -284,4 +340,4 @@ ctest --test-dir cmake-build-debug/tests
 2. **Deterministický, zero-allocation flight loop** — chová se jako letový software.
 3. **Validace proti fyzice, ne jen coverage** — zachování momentu hybnosti,
    konvergence EKF, koeficient gravity-gradient torque proti analytickému vzorci.
-4. **Momentum desaturation** — kola zůstávají v rozsahu ±3 rad/s po celou 6000s simulaci (vs. saturace ±500 rad/s bez odlehčení).
+4. **Momentum desaturation** — uložený moment kol se ve FINE_POINTING vypouští pod 10 % kapacity (test `FullMission.MomentumDesaturationKeepsWheelsUnsaturated`).

@@ -1,12 +1,9 @@
 {
   "name": "Reaction Wheel Failure Scenario",
-  "description": "One reaction wheel fails mid-mission. The satellite must detect saturation/fault, degrade gracefully, and not crash. Attitude control degrades but state remains finite.",
-  "duration_s": 300,
+  "description": "In fine pointing the X reaction wheel fails at t=60 s. FDIR detects and latches the failure and drops to SAFE_MODE, where magnetorquer-only B-dot keeps the body rate low. Ground switches the failed wheel off (DISABLE_ACTUATOR 0) so it is no longer monitored; the latched fault keeps the ADCS in SAFE_MODE until a RESET_FAULT, since three-axis pointing is not possible with two wheels.",
+  "duration_s": 900,
   "dt_s": 0.01,
-  "orbit": {
-    "altitude_m": 450000,
-    "type": "circular"
-  },
+  "orbit": { "type": "circular", "altitude_m": 450000, "inclination_deg": 51.6 },
   "initial_state": {
     "angular_velocity_rad_s": [0.0, 0.0, 0.0],
     "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
@@ -14,16 +11,16 @@
   "initial_mode": "FINE_POINTING",
   "target_attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0],
   "fault_injections": [
-    {
-      "component": "reaction_wheel_x",
-      "fault_type": "hard_failure",
-      "time_s": 60.0
-    }
+    { "component": "reaction_wheel_x", "fault_type": "hard_failure", "time_s": 60.0 }
+  ],
+  "commands": [
+    { "time_s": 120.0, "command": "DISABLE_ACTUATOR", "params": [0] }
   ],
   "success_criteria": {
-    "no_crash": true,
-    "state_must_be_finite": true,
-    "ticks_must_increment": true
+    "mode_must_reach": "SAFE_MODE",
+    "mode_reached_by_s": 61,
+    "final_omega_norm_max_rad_s": 0.02,
+    "state_must_be_finite": true
   },
   "telemetry_output": "telemetry/wheel_failure.csv"
 }

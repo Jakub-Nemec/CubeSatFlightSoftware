@@ -1,0 +1,162 @@
+# CubeSat Flight Software — GitLab CI/CD Pipeline
+# Stages: build → test → analyze
+
+image: ubuntu:22.04
+
+variables:
+  DEBIAN_FRONTEND: noninteractive
+  # FetchContent downloads (googletest, nlohmann/json) live in the project dir
+  # so they can be cached between pipelines.
+  FETCHCONTENT_BASE_DIR: "$CI_PROJECT_DIR/.cache/fetchcontent"
+
+stages:
+  - build
+  - test
+  - analyze
+
+# ---------------------------------------------------------------------------
+# Shared setup template
+# ---------------------------------------------------------------------------
+.install_deps: &install_deps
+  cache:
+    key: deps-ubuntu-22.04
+    paths:
+      - .cache/apt/
+      - .cache/fetchcontent/
+  before_script:
+    - mkdir -p .cache/apt/partial
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends -o dir::cache::archives="$CI_PROJECT_DIR/.cache/apt"
+        cmake
+        ninja-build
+        clang
+        clang-tidy
+        g++
+        gcovr
+        python3-matplotlib
+        python3-numpy
+        python3-pandas
+        ca-certificates
+        git
+    - export CMAKE_BUILD_PARALLEL_LEVEL="$(nproc)"
+
+# ---------------------------------------------------------------------------
+# build — Release configuration (clang, warnings are errors)
+# ---------------------------------------------------------------------------
+build:release:
+  stage: build
+  <<: *install_deps
+  variables:
+    BUILD_DIR: build/release
+  script:
+    - cmake -S . -B "$BUILD_DIR" -G Ninja
+        -DFETCHCONTENT_BASE_DIR="$FETCHCONTENT_BASE_DIR"
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_C_COMPILER=clang
+        -DCMAKE_CXX_COMPILER=clang++
+        -DCUBESAT_WERROR=ON
+    - cmake --build "$BUILD_DIR"
+  artifacts:
+    paths:
+      - build/release/
+    expire_in: 1 hour
+
+# ---------------------------------------------------------------------------
+# test — unit, integration and end-to-end scenario tests (CTest)
+# ---------------------------------------------------------------------------
+test:ctest:
+  stage: test
+  <<: *install_deps
+  needs:
+    - build:release
+  script:
+    - ctest --test-dir build/release/tests --output-on-failure --parallel "$(nproc)"
+        --output-junit "$CI_PROJECT_DIR/junit.xml"
+  artifacts:
+    when: always
+    paths:
+      - build/release/telemetry/
+    reports:
+      junit: junit.xml
+    expire_in: 1 week
+
+# ---------------------------------------------------------------------------
+# test — Sanitizers build (ASan + UBSan)
+# ---------------------------------------------------------------------------
+test:sanitizers:
+  stage: test
+  <<: *install_deps
+  needs: []
+  variables:
+    BUILD_DIR: build/sanitizers
+    UBSAN_OPTIONS: "print_stacktrace=1:halt_on_error=1"
+  script:
+    - cmake -S . -B "$BUILD_DIR" -G Ninja
+        -DFETCHCONTENT_BASE_DIR="$FETCHCONTENT_BASE_DIR"
+        -DCMAKE_BUILD_TYPE=Debug
+        -DCMAKE_C_COMPILER=clang
+        -DCMAKE_CXX_COMPILER=clang++
+        -DENABLE_SANITIZERS=ON
+    - cmake --build "$BUILD_DIR"
+    - ctest --test-dir "$BUILD_DIR/tests" --output-on-failure --parallel "$(nproc)"
+        --output-junit "$CI_PROJECT_DIR/junit-sanitizers.xml"
+  artifacts:
+    when: always
+    reports:
+      junit: junit-sanitizers.xml
+    expire_in: 3 days
+
+# ---------------------------------------------------------------------------
+# test — Coverage (GCC + gcov, summarised by gcovr)
+# ---------------------------------------------------------------------------
+test:coverage:
+  stage: test
+  <<: *install_deps
+  needs: []
+  variables:
+    BUILD_DIR: build/coverage
+  script:
+    - cmake -S . -B "$BUILD_DIR" -G Ninja
+        -DFETCHCONTENT_BASE_DIR="$FETCHCONTENT_BASE_DIR"
+        -DCMAKE_BUILD_TYPE=Debug
+        -DCMAKE_CXX_COMPILER=g++
+        -DENABLE_COVERAGE=ON
+        -DCUBESAT_WERROR=OFF
+    - cmake --build "$BUILD_DIR"
+    - ctest --test-dir "$BUILD_DIR/tests" --output-on-failure --parallel "$(nproc)"
+    - gcovr --root . --filter 'src/' --object-directory "$BUILD_DIR"
+        --xml-pretty --output coverage.xml
+        --html-details coverage/index.html
+        --print-summary
+  coverage: '/^lines:\s+(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 1 week
+
+# ---------------------------------------------------------------------------
+# analyze — clang-tidy static analysis on src/
+# ---------------------------------------------------------------------------
+analyze:clang-tidy:
+  stage: analyze
+  <<: *install_deps
+  needs:
+    - build:release
+  script:
+    - find src/ \( -name "*.cpp" -o -name "*.cc" \) -print0 | xargs -0
+        clang-tidy
+        -p build/release
+        --config-file=.clang-tidy
+        --warnings-as-errors=""
+        2>&1 | tee clang-tidy-report.txt
+  artifacts:
+    when: always
+    paths:
+      - clang-tidy-report.txt
+    expire_in: 1 week
+  allow_failure: true

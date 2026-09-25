@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cmath>
-#include <stdexcept>
 
 namespace cubesat {
 
@@ -67,8 +66,11 @@ public:
         return x_ * x_ + y_ * y_ + z_ * z_;
     }
 
-    [[nodiscard]] Vector3 normalized() const {
+    // Unit vector in the same direction.  A (near-)zero vector has no
+    // direction and is returned unchanged instead of producing NaNs.
+    [[nodiscard]] Vector3 normalized() const noexcept {
         const double n = norm();
+        if (n < 1e-300) return *this;
         return {x_ / n, y_ / n, z_ / n};
     }
 

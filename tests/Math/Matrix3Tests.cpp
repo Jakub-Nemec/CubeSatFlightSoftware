@@ -65,3 +65,14 @@ TEST(Matrix3, TransposeIsOrthogonalForRotation) {
         for (int c = 0; c < 3; ++c)
             EXPECT_NEAR(prod(r,c), (r == c ? 1.0 : 0.0), 1e-14);
 }
+
+TEST(Matrix3, SingularInverseIsZeroNotNaN) {
+    const Matrix3 s{1, 2, 3,
+                    2, 4, 6,
+                    0, 0, 1};
+    EXPECT_FALSE(s.isInvertible());
+    const Matrix3 inv = s.inverse();
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            EXPECT_EQ(inv(i, j), 0.0);
+}

@@ -1,5 +1,5 @@
 PROJECT_NAME           = "CubeSat Flight Software Simulator"
-PROJECT_NUMBER         = 1.0.0
+PROJECT_NUMBER         = 1.1.0
 PROJECT_BRIEF          = "Frame-safe, zero-allocation CubeSat ADCS simulator"
 OUTPUT_DIRECTORY       = docs/doxygen
 INPUT                  = src README.md

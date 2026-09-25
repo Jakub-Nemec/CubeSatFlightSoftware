@@ -83,9 +83,16 @@ public:
              + d_[0][2] * (d_[1][0] * d_[2][1] - d_[1][1] * d_[2][0]);
     }
 
-    // Symmetric-matrix inverse (for inertia tensors)
+    // General 3×3 inverse (adjugate / determinant).
+    // A singular matrix has no inverse: the zero matrix is returned, so check
+    // isInvertible() first wherever singularity is possible.
+    [[nodiscard]] bool isInvertible(double tol = 1e-15) const noexcept {
+        return std::abs(determinant()) > tol;
+    }
+
     [[nodiscard]] Matrix3 inverse() const noexcept {
         const double det = determinant();
+        if (!(std::abs(det) > 1e-300)) return zero();
         Matrix3 inv{};
         inv(0, 0) = (d_[1][1]*d_[2][2] - d_[1][2]*d_[2][1]) / det;
         inv(0, 1) = (d_[0][2]*d_[2][1] - d_[0][1]*d_[2][2]) / det;

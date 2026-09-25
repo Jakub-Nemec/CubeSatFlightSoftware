@@ -12,7 +12,8 @@ namespace cubesat {
 // Position in ECI frame; velocity in ECI frame.
 class OrbitModel {
 public:
-    // Initialise from altitude [m] for a circular, equatorial orbit.
+    // Initialise a circular orbit at altitude [m] and inclination [rad].
+    // The satellite starts on the +X axis (ascending node) moving prograde.
     static OrbitModel circular(double altitude_m, double inclination_rad = 0.0);
 
     // Initialise from ECI state directly.
@@ -24,9 +25,15 @@ public:
     [[nodiscard]] Vector3<InertialFrame> position() const noexcept { return r_; }
     [[nodiscard]] Vector3<InertialFrame> velocity() const noexcept { return v_; }
 
-    // Unit vector from spacecraft toward Sun in ECI (simplified: assumes Sun on +X axis,
-    // rotated by elapsed mission time to account for Earth rotation around Sun).
+    // Unit vector toward the Sun in ECI.  The Sun moves along the ecliptic
+    // (obliquity 23.44°) once per year, starting at the vernal equinox (+X) at
+    // t = 0.  Parallax between Earth centre and spacecraft is negligible.
     [[nodiscard]] Vector3<InertialFrame> sunDirectionECI() const noexcept;
+
+    // True when the spacecraft is inside Earth's shadow (cylindrical model):
+    // behind the Earth w.r.t. the Sun and within one Earth radius of the
+    // Earth–Sun line.
+    [[nodiscard]] bool inEclipse() const noexcept;
 
     // Orbital radius [m]
     [[nodiscard]] double radius() const noexcept { return r_.norm(); }

@@ -1,84 +1,95 @@
-#include "FlightSoftware/ADCSManager.h"
-#include "Telemetry/TelemetryManager.h"
+#include "Core/Scenario.h"
 #include "Logging/Logger.h"
-#include "Common/Constants.h"
-#include "Control/ADCSMode.h"
-#include "Estimation/StateVector.h"
 #include <cstdio>
+#include <cstring>
+#include <string>
 
-int main() {
+namespace {
+
+void usage(const char* prog) {
+    std::printf("Usage: %s [scenario.json] [--telemetry PATH] [--quiet]\n\n"
+                "  scenario.json    Scenario / configuration file (see config/simulation.json).\n"
+                "                   Without it the built-in default mission is run.\n"
+                "  --telemetry PATH Write telemetry CSV to PATH instead of the scenario's path.\n"
+                "  --quiet          Only print the final summary.\n\n"
+                "Exit status: 0 = all success criteria met, 1 = a criterion failed,\n"
+                "             2 = invalid arguments or scenario file.\n", prog);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
     using namespace cubesat;
 
-    Logger::setMinLevel(LogLevel::INFO);
-    Logger::log(LogLevel::INFO, "CubeSat Flight Software Simulator starting");
-    std::printf("========================================\n");
-    std::printf("  CubeSat ADCS Simulator  v1.0\n");
-    std::printf("  Orbit: 400 km LEO, 100 Hz flight loop\n");
-    std::printf("  Duration: 6000 s simulation time\n");
-    std::printf("========================================\n\n");
-
-    FlightLoop::Config cfg;
-    cfg.dt         = constants::FLIGHT_LOOP_DT;  // 0.01 s
-    cfg.loopRateHz = constants::FLIGHT_LOOP_HZ;  // 100 Hz
-
-    ADCSManager adcs{cfg};
-    TelemetryManager telemetry{"telemetry/telemetry.csv"};
-
-    // 6000 s simulation window (600 000 steps @ 100 Hz)
-    constexpr int N = 600000;
-    static const char* modeNames[] = {
-        "DETUMBLING", "SAFE_MODE", "COARSE_POINTING", "FINE_POINTING"
-    };
-
-    ADCSMode prevMode = adcs.mode();
-
-    for (int i = 0; i < N; ++i) {
-        const bool ok = adcs.step();
-        if (!ok && i % 1000 == 0)
-            Logger::log(LogLevel::WARN, "flight-loop overrun detected");
-
-        // Log mode transitions immediately
-        if (adcs.mode() != prevMode) {
-            const double tChange = static_cast<double>(i) * cfg.dt;
-            const double omega   = adcs.state().angularVelocity.norm();
-            std::printf("\n*** MODE CHANGE  t=%6.1f s  |omega|=%.4f rad/s\n",
-                        tChange, omega);
-            std::printf("    %s  -->  %s\n\n",
-                        modeNames[static_cast<int>(prevMode)],
-                        modeNames[static_cast<int>(adcs.mode())]);
-            std::fflush(stdout);
-            prevMode = adcs.mode();
+    std::string scenarioPath;
+    std::string telemetryPath;
+    bool quiet = false;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0) {
+            usage(argv[0]);
+            return 0;
         }
-
-        // Progress line every 10 s of sim time
-        if (i % 1000 == 0) {
-            telemetry.capture(adcs.state(), adcs.mode(),
-                              static_cast<double>(i) * cfg.dt,
-                              adcs.ekfState(),
-                              false,
-                              adcs.wheelSpeeds());
-
-            const auto&  st    = adcs.state();
-            const double t     = static_cast<double>(i) * cfg.dt;
-            const double omega = st.angularVelocity.norm();
-            const double alt   = (st.position.norm() - 6371000.0) / 1000.0;
-            const int    mode  = static_cast<int>(adcs.mode());
-            std::printf("t=%5.0fs  |omega|=%.4f rad/s  alt=%.1f km  mode=%s\n",
-                        t, omega, alt, modeNames[mode]);
-            std::fflush(stdout);
+        if (std::strcmp(argv[i], "--quiet") == 0 || std::strcmp(argv[i], "-q") == 0) {
+            quiet = true;
+        } else if (std::strcmp(argv[i], "--telemetry") == 0 && i + 1 < argc) {
+            telemetryPath = argv[++i];
+        } else if (argv[i][0] != '-' && scenarioPath.empty()) {
+            scenarioPath = argv[i];
+        } else {
+            std::fprintf(stderr, "unknown argument: %s\n\n", argv[i]);
+            usage(argv[0]);
+            return 2;
         }
     }
 
-    telemetry.flush();
+    Scenario sc;
+    try {
+        if (!scenarioPath.empty()) sc = loadScenario(scenarioPath);
+    } catch (const ScenarioError& e) {
+        std::fprintf(stderr, "error: %s\n", e.what());
+        return 2;
+    }
+
+    Logger::setMinLevel(quiet ? LogLevel::WARN : LogLevel::INFO);
+    const auto& c = sc.loop;
+    if (!quiet) {
+        std::printf("========================================\n");
+        std::printf("  CubeSat ADCS Simulator  v1.1\n");
+        std::printf("  Scenario: %s\n", sc.name.c_str());
+        std::printf("  Orbit: %.0f km, i = %.1f deg, %.0f Hz flight loop\n",
+                    c.altitude / 1000.0, c.inclination * constants::RAD2DEG, c.loopRateHz);
+        std::printf("  Duration: %.0f s simulation time\n", sc.duration);
+        std::printf("========================================\n\n");
+    }
+
+    const ModeChangeCallback onMode = [quiet](double t, ADCSMode from, ADCSMode to, double omega) {
+        if (quiet) return;
+        std::printf("t=%8.1f s  %-15s -> %-15s  |omega|=%.4f rad/s\n",
+                    t, adcsModeToString(from), adcsModeToString(to), omega);
+        std::fflush(stdout);
+    };
+
+    const ScenarioResult r = runScenario(sc, telemetryPath, onMode);
 
     std::printf("\n========================================\n");
-    std::printf("  Simulation complete\n");
-    std::printf("  Final mode:  %s\n", adcsModeToString(adcs.mode()));
-    std::printf("  Final |omega|: %.4f rad/s\n",
-                adcs.state().angularVelocity.norm());
-    std::printf("  Overruns:    0\n");
+    std::printf("  %s: %s\n", sc.name.c_str(), r.passed ? "PASS" : "FAIL");
+    std::printf("  Final mode:           %s\n", adcsModeToString(r.finalMode));
+    std::printf("  Final |omega|:        %.5f rad/s\n", r.finalOmega);
+    std::printf("  Final pointing error: %.4f deg\n", r.finalPointingErrorDeg);
+    if (r.maxFinePointingErrorDeg > 0.0)
+        std::printf("  Max FINE error:       %.4f deg\n", r.maxFinePointingErrorDeg);
+    std::printf("  Max estimation error: %.4f deg\n", r.maxEstimationErrorDeg);
+    std::printf("  Overruns:             %llu\n", static_cast<unsigned long long>(r.overruns));
+    std::printf("  Telemetry packets:    %u (dropped %u)\n", r.telemetryPackets, r.telemetryDropped);
+    if (r.commandsRejected > 0)
+        std::printf("  Commands rejected:    %u\n", r.commandsRejected);
+    if (!r.criteria.empty()) {
+        std::printf("  Success criteria:\n");
+        for (const auto& cr : r.criteria)
+            std::printf("    [%s] %-34s %s\n", cr.passed ? "PASS" : "FAIL",
+                        cr.name.c_str(), cr.detail.c_str());
+    }
     std::printf("========================================\n");
-    Logger::log(LogLevel::INFO, "Simulation complete");
 
-    return 0;
+    return r.passed ? 0 : 1;
 }

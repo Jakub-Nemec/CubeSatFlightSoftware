@@ -105,3 +105,40 @@ TEST(QuaternionController, ClosedLoopStabilizesAttitude) {
     EXPECT_LT(err1, err0 / 5.0);
     EXPECT_LT(err1, 5.0);
 }
+
+// Rate-limited slew: for a large error the commanded rate is capped, so the
+// spacecraft settles at maxRate instead of spinning up.
+TEST(QuaternionController, SlewRateIsLimited) {
+    QuaternionController::Params p;
+    p.Kp = 3e-3; p.Kd = 2.5e-2; p.maxTorque = 1.0; p.maxRate = 0.02;
+    QuaternionController ctrl{p};
+
+    SatelliteState target;  // identity
+    SatelliteState cur;
+    cur.attitude = Quaternion<BodyFrame, InertialFrame>::fromAxisAngle(
+        Vector3<BodyFrame>{0, 0, 1}, 170.0 * M_PI / 180.0);
+
+    // Moving toward the target at exactly maxRate → no further acceleration
+    // (rotation about +Z with a positive error needs −Z rate)
+    cur.angularVelocity = Vector3<BodyFrame>{0, 0, -0.02};
+    const auto tau = ctrl.compute(cur, target, 0.01);
+    EXPECT_NEAR(tau.norm(), 0.0, 1e-9);
+}
+
+TEST(QuaternionController, RateLimitInactiveForSmallErrors) {
+    QuaternionController::Params p;
+    p.Kp = 3e-3; p.Kd = 2.5e-2; p.maxTorque = 1.0;
+    QuaternionController plain{p};
+    p.maxRate = 0.02;
+    QuaternionController limited{p};
+
+    SatelliteState target;
+    SatelliteState cur;
+    cur.attitude = Quaternion<BodyFrame, InertialFrame>::fromAxisAngle(
+        Vector3<BodyFrame>{1, 0, 0}, 2.0 * M_PI / 180.0);
+    cur.angularVelocity = Vector3<BodyFrame>{0.001, 0.0, 0.0};
+
+    const auto a = plain.compute(cur, target, 0.01);
+    const auto b = limited.compute(cur, target, 0.01);
+    EXPECT_NEAR((a - b).norm(), 0.0, 1e-15);
+}

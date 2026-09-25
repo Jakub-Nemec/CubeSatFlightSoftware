@@ -138,3 +138,135 @@ TEST(EKF, EstimatedAttitudeHasUnitNorm) {
 
     EXPECT_NEAR(ekf.getAttitude().norm(), 1.0, 1e-10);
 }
+
+// A constant gyro bias must be estimated from the vector measurements.
+// Truth: static spacecraft at identity attitude, so the gyro reads pure bias.
+TEST(EKF, EstimatesConstantGyroBias) {
+    const Vector3<InertialFrame> B_ref{1e-5, 5e-6, 3e-5};
+    const Vector3<InertialFrame> sun_ref{1, 0, 0};
+    const double bx = 2e-4, by = -1.5e-4, bz = 1e-4;  // [rad/s], ~1–2σ of the prior
+
+    EKF ekf;
+    ekf.setMagneticFieldRef(B_ref);
+    ekf.setSunDirectionRef(sun_ref);
+
+    const SensorPacket pkt = makePacket(
+        bx, by, bz,
+        B_ref.x(), B_ref.y(), B_ref.z(),
+        sun_ref.x(), sun_ref.y(), sun_ref.z()
+    );
+
+    // 60 s at 100 Hz
+    for (int i = 0; i < 6000; ++i)
+        ekf.update(pkt, 0.01);
+
+    const auto& b = ekf.state().gyroBias;
+    EXPECT_NEAR(b.x(), bx, 0.1 * std::abs(bx));
+    EXPECT_NEAR(b.y(), by, 0.1 * std::abs(by));
+    EXPECT_NEAR(b.z(), bz, 0.1 * std::abs(bz));
+
+    // Bias-corrected rate should then be ~zero for a static spacecraft
+    EXPECT_LT(ekf.getAngularVelocity().norm(), 3e-5);
+}
+
+TEST(EKF, NotConvergedBeforeAnyMeasurement) {
+    EKF ekf;
+    EXPECT_FALSE(ekf.isConverged());
+}
+
+TEST(EKF, ConvergesAfterVectorMeasurements) {
+    const Vector3<InertialFrame> B_ref{1e-5, 5e-6, 3e-5};
+    const Vector3<InertialFrame> sun_ref{1, 0, 0};
+
+    EKF ekf;
+    ekf.setMagneticFieldRef(B_ref);
+    ekf.setSunDirectionRef(sun_ref);
+
+    const SensorPacket pkt = makePacket(0, 0, 0,
+                                        B_ref.x(), B_ref.y(), B_ref.z(),
+                                        sun_ref.x(), sun_ref.y(), sun_ref.z());
+    for (int i = 0; i < 10; ++i)
+        ekf.update(pkt, 0.01);
+
+    EXPECT_TRUE(ekf.isConverged());
+}
+
+// P must stay symmetric (Joseph-form update + explicit symmetrization).
+TEST(EKF, CovarianceStaysSymmetric) {
+    EKF ekf;
+    ekf.setMagneticFieldRef(Vector3<InertialFrame>{1e-5, 5e-6, 3e-5});
+    ekf.setSunDirectionRef(Vector3<InertialFrame>{0.6, 0.8, 0});
+
+    const SensorPacket pkt = makePacket(0.05, -0.02, 0.03,
+                                        1e-5, 5e-6, 3e-5,
+                                        0.6, 0.8, 0);
+    for (int i = 0; i < 1000; ++i)
+        ekf.update(pkt, 0.01);
+
+    const auto& P = ekf.state().P;
+    for (std::size_t i = 0; i < 6; ++i)
+        for (std::size_t j = 0; j < 6; ++j)
+            EXPECT_DOUBLE_EQ(P[i*6+j], P[j*6+i]);
+}
+
+// First tick with magnetometer + Sun initialises the attitude via TRIAD, so a
+// large initial error (far outside the linearisation region) is removed at once.
+TEST(EKF, TriadInitialisationRemovesLargeInitialError) {
+    const auto q_true = Quaternion<BodyFrame, InertialFrame>::fromAxisAngle(
+        Vector3<BodyFrame>{0.3, -0.5, 0.81}.normalized(), 2.5);  // ≈ 143°
+    const Vector3<InertialFrame> B_ref{1e-5, 5e-6, 3e-5};
+    const Vector3<InertialFrame> sun_ref{0.6, 0.8, 0.0};
+    const auto q_I2B = q_true.conjugate();
+    const auto B_b = q_I2B.rotate(B_ref);
+    const auto s_b = q_I2B.rotate(sun_ref);
+
+    EKF ekf;
+    ekf.setMagneticFieldRef(B_ref);
+    ekf.setSunDirectionRef(sun_ref);
+    EXPECT_FALSE(ekf.isInitialized());
+    ekf.update(makePacket(0, 0, 0, B_b.x(), B_b.y(), B_b.z(), s_b.x(), s_b.y(), s_b.z()), 0.01);
+    EXPECT_TRUE(ekf.isInitialized());
+
+    const auto q = ekf.getAttitude();
+    const double d = std::abs(q.w()*q_true.w() + q.x()*q_true.x() + q.y()*q_true.y() + q.z()*q_true.z());
+    EXPECT_GT(d, std::cos(0.5 * 0.1 * M_PI / 180.0));  // < 0.1°
+}
+
+TEST(EKF, StarTrackerUpdateCorrectsAttitude) {
+    EKF::Params p;
+    p.triadInit = false;  // exercise the measurement update, not the initialiser
+    EKF ekf{p};
+
+    const auto q_true = Quaternion<BodyFrame, InertialFrame>::fromAxisAngle(
+        Vector3<BodyFrame>{1, 0, 0}, 5.0 * M_PI / 180.0);
+    SensorPacket pkt;
+    pkt.gyro.valid = true;
+    pkt.magnetometer.valid = false;
+    pkt.sunSensor.valid = false;
+    pkt.starTracker.valid = true;
+    pkt.starTracker.fresh = true;
+    pkt.starTracker.attitude = q_true;
+
+    for (int i = 0; i < 20; ++i)
+        ekf.update(pkt, 0.01);
+
+    const auto q = ekf.getAttitude();
+    const double d = std::abs(q.w()*q_true.w() + q.x()*q_true.x() + q.y()*q_true.y() + q.z()*q_true.z());
+    EXPECT_GT(d, std::cos(0.5 * 0.05 * M_PI / 180.0));  // < 0.05°
+    EXPECT_TRUE(ekf.isConverged());
+}
+
+TEST(EKF, StaleStarTrackerSampleIsIgnored) {
+    EKF::Params p;
+    p.triadInit = false;
+    EKF ekf{p};
+    SensorPacket pkt;
+    pkt.magnetometer.valid = false;
+    pkt.sunSensor.valid = false;
+    pkt.starTracker.valid = true;
+    pkt.starTracker.fresh = false;  // no new solution this tick
+    pkt.starTracker.attitude = Quaternion<BodyFrame, InertialFrame>::fromAxisAngle(
+        Vector3<BodyFrame>{0, 0, 1}, 0.5);
+    ekf.update(pkt, 0.01);
+    EXPECT_NEAR(ekf.getAttitude().w(), 1.0, 1e-12);
+}

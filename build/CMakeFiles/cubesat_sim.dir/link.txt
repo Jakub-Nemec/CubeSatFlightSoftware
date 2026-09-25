@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/cubesat_sim.dir/src/main.cpp.o -o cubesat_sim  src/libcubesat_core.a

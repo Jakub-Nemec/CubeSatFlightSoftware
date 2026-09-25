@@ -87,3 +87,10 @@ TEST(Vector3, Subtraction) {
     EXPECT_DOUBLE_EQ(d.y(), 3.0);
     EXPECT_DOUBLE_EQ(d.z(), 2.0);
 }
+
+TEST(Vector3, NormalizedZeroVectorStaysZero) {
+    const Vector3<BodyFrame> z{};
+    const auto n = z.normalized();
+    EXPECT_TRUE(std::isfinite(n.x()));
+    EXPECT_EQ(n, z);
+}

@@ -13,17 +13,28 @@ TEST(DetumblingScenario, AngularVelocityDecreasesOverTime) {
 
     const double omega0 = loop.state().angularVelocity.norm();
 
-    // Run 30 seconds of detumbling at 100 Hz
-    for (int i = 0; i < 3000; ++i)
+    // 300 s of B-dot detumbling at 100 Hz
+    for (int i = 0; i < 30000; ++i)
         loop.step();
 
+    ASSERT_EQ(loop.mode(), ADCSMode::DETUMBLING);
     const double omegaFinal = loop.state().angularVelocity.norm();
+    ASSERT_TRUE(std::isfinite(omegaFinal));
+    // B-dot must remove a clear fraction of the rotation
+    EXPECT_LT(omegaFinal, 0.9 * omega0);
+}
 
-    // Angular velocity should have been affected by the controller
-    // (either decreased or the loop ran stably — no NaN/crash)
-    EXPECT_TRUE(std::isfinite(omegaFinal));
-    EXPECT_GE(omegaFinal, 0.0);
-    (void)omega0;
+TEST(DetumblingScenario, CompletesWithinQuarterOrbit) {
+    FlightLoop loop;
+    // DETUMBLING must end within 1500 s (≈ 1/4 of a 92-min orbit) for the default tip-off
+    int steps = 0;
+    while (loop.mode() == ADCSMode::DETUMBLING && steps < 160000) {
+        loop.step();
+        ++steps;
+    }
+    EXPECT_NE(loop.mode(), ADCSMode::DETUMBLING);
+    EXPECT_LT(loop.time(), 1600.0);
+    EXPECT_LT(loop.state().angularVelocity.norm(), loop.config().modes.detumbleExitRate * 1.1);
 }
 
 TEST(DetumblingScenario, StartsInDetumblingMode) {

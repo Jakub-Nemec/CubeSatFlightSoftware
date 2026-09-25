@@ -1,9 +1,4 @@
 set(CUBESAT_SOURCES
-    # Math (implementations are in headers — cpp files are stubs)
-    Math/Vector3.cpp
-    Math/Matrix3.cpp
-    Math/Quaternion.cpp
-
     # Dynamics
     Dynamics/InertiaTensor.cpp
     Dynamics/RigidBody3D.cpp
@@ -39,8 +34,6 @@ set(CUBESAT_SOURCES
     # Core
     Core/Scheduler.cpp
     Core/FlightLoop.cpp
-    Core/TimeManager.cpp
-    Core/SimConfig.cpp
 
     # Flight Software
     FlightSoftware/ADCSManager.cpp
@@ -49,14 +42,11 @@ set(CUBESAT_SOURCES
     FlightSoftware/Watchdog.cpp
 
     # Telemetry
-    Telemetry/TelemetryPacket.cpp
     Telemetry/TelemetryManager.cpp
     Telemetry/CommandHandler.cpp
-    Telemetry/CommandPacket.cpp
 
     # Logging
     Logging/Logger.cpp
-    Logging/CsvLogger.cpp
 )
 
 add_library(cubesat_core STATIC ${CUBESAT_SOURCES})
@@ -75,3 +65,16 @@ target_compile_options(cubesat_core
 if(ENABLE_SANITIZERS)
     target_link_options(cubesat_core PUBLIC ${CUBESAT_SANITIZER_FLAGS})
 endif()
+
+# Scenario loading / running (JSON).  Kept out of cubesat_core so the flight
+# software itself has no dependency on the parser.
+add_library(cubesat_scenario STATIC Core/Scenario.cpp)
+target_link_libraries(cubesat_scenario
+    PUBLIC  cubesat_core
+    PRIVATE nlohmann_json::nlohmann_json
+)
+target_compile_options(cubesat_scenario
+    PRIVATE
+        ${CUBESAT_WARNINGS}
+        $<$<BOOL:${ENABLE_SANITIZERS}>:${CUBESAT_SANITIZER_FLAGS}>
+)

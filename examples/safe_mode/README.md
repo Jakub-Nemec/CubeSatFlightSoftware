@@ -1,14 +1,13 @@
 # Safe Mode Example
 
-Demonstrates fault detection and automatic SAFE_MODE transition when the gyroscope
-fails mid-mission.
+Fault detection, safe mode and ground-commanded recovery after a gyroscope failure.
 
 ## Scenario
 
-- **Fault**: gyroscope hard failure injected at t = 30 s
-- **Expected behaviour**: FaultManager detects invalid measurement → SafeMode activates →
-  mode transitions to SAFE_MODE → system continues without crash
-- **Duration**: 120 s
+- **Start**: FINE_POINTING at rest
+- **Fault**: gyroscope hard failure at t = 60 s, hardware recovers at t = 120 s
+- **Ground**: `RESET_FAULT` at t = 150 s
+- **Duration**: 600 s
 
 ## Run
 
@@ -21,7 +20,10 @@ python3 tools/mission_replay.py --csv telemetry/safe_mode.csv
 
 | Time | Event |
 |------|-------|
-| t=0 s | Normal COARSE_POINTING operation |
-| t=30 s | Gyro fault injected → FaultManager raises GYRO_FAILURE |
-| t=30+ s | SafeMode activates, mode → SAFE_MODE |
-| t=120 s | End — no crash, state finite |
+| t = 0 s | FINE_POINTING |
+| t = 60 s | Gyro fails → GYRO_FAILURE latched → SAFE_MODE on the next step |
+| t = 120 s | Gyro works again — fault stays latched, ADCS stays in SAFE_MODE |
+| t = 150 s | `RESET_FAULT` → SAFE_MODE → COARSE_POINTING |
+| t ≈ 160 s | COARSE_POINTING → FINE_POINTING |
+
+Success criteria: SAFE_MODE reached by t = 61 s, final mode FINE_POINTING.

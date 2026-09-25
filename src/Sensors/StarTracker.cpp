@@ -3,38 +3,45 @@
 
 namespace cubesat {
 
-StarTracker::StarTracker(Params p, uint64_t seed) : p_(p), rng_(seed) {}
+StarTracker::StarTracker(Params p, uint64_t seed) : p_(p), rng_(seed) {
+    // Produce a solution on the very first eligible tick.
+    sinceLast_ = (p_.updateRateHz > 0.0) ? 1.0 / p_.updateRateHz : 0.0;
+}
 
-void StarTracker::update(const SatelliteState& state, double /*dt*/) {
+void StarTracker::update(const SatelliteState& state, double dt) {
     meas_.timestamp = state.time;
+    meas_.fresh     = false;
     if (failed_) {
         meas_.valid = false;
         return;
     }
+    meas_.valid = true;
 
-    // Add small noise to true attitude via perturbation quaternion
-    // Noise modelled as rotation by tiny angle around random axis
-    const double angle = rng_.gaussian(0.0, p_.noiseStddev);
-    const double ax = rng_.gaussian(0.0, 1.0);
-    const double ay = rng_.gaussian(0.0, 1.0);
-    const double az = rng_.gaussian(0.0, 1.0);
-    const double norm = std::sqrt(ax*ax + ay*ay + az*az);
-    const double s = std::sin(angle * 0.5) / (norm > 1e-10 ? norm : 1.0);
+    sinceLast_ += dt;
+    const double period = (p_.updateRateHz > 0.0) ? 1.0 / p_.updateRateHz : 0.0;
+    if (sinceLast_ + 1e-9 < period) return;           // between solutions
+    if (state.angularVelocity.norm() > p_.maxRate) return;  // lost lock
+    sinceLast_ = 0.0;
 
-    Quaternion<BodyFrame, BodyFrame> dq{
-        std::cos(angle * 0.5), ax*s, ay*s, az*s};
+    // Small-angle error rotation δq ≈ [1, δθ/2], then renormalise.
+    const double hx = 0.5 * rng_.gaussian(0.0, p_.noiseStddev);
+    const double hy = 0.5 * rng_.gaussian(0.0, p_.noiseStddev);
+    const double hz = 0.5 * rng_.gaussian(0.0, p_.noiseStddev);
+    const double n  = std::sqrt(1.0 + hx*hx + hy*hy + hz*hz);
+    const double dw = 1.0 / n, dx = hx / n, dy = hy / n, dz = hz / n;
 
-    // Apply noise: q_meas = q_true * dq (small perturbation)
-    // For star tracker we approximate noise in the final quaternion elements
+    // q_meas = q_true ⊗ δq  (Hamilton product; error expressed in the body
+    // frame, matching the EKF's right-multiplicative error convention).
+    // Written out explicitly because the frame-typed operator* composes
+    // Quaternion<A,B>·Quaternion<B,C> and a body-frame δq does not fit that.
     const auto& q = state.attitude;
     meas_.attitude = Quaternion<BodyFrame, InertialFrame>{
-        q.w() + dq.w()*1e-4,
-        q.x() + dq.x()*1e-4,
-        q.y() + dq.y()*1e-4,
-        q.z() + dq.z()*1e-4
+        q.w()*dw - q.x()*dx - q.y()*dy - q.z()*dz,
+        q.w()*dx + q.x()*dw + q.y()*dz - q.z()*dy,
+        q.w()*dy - q.x()*dz + q.y()*dw + q.z()*dx,
+        q.w()*dz + q.x()*dy - q.y()*dx + q.z()*dw
     }.normalized();
-
-    meas_.valid = true;
+    meas_.fresh = true;
 }
 
 }  // namespace cubesat

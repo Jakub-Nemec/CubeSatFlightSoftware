@@ -92,3 +92,34 @@ TEST(GravityGradient, RestoringTorqueCoefficient) {
     EXPECT_LT(tau.y(), 0.0);  // negative → restoring for positive pitch
     EXPECT_NEAR(tau.y(), tau_y_expected, std::abs(tau_y_expected) * 0.1);  // within 10%
 }
+
+TEST(OrbitModel, SunDirectionIsUnitAndOnEcliptic) {
+    OrbitModel orbit = OrbitModel::circular(400e3);
+    for (int i = 0; i < 100; ++i) orbit.step(10.0);
+    const auto s = orbit.sunDirectionECI();
+    EXPECT_NEAR(s.norm(), 1.0, 1e-12);
+    // Ecliptic normal in ECI: (0, −sin ε, cos ε)
+    const double eps = 23.44 * constants::DEG2RAD;
+    EXPECT_NEAR(s.y() * -std::sin(eps) + s.z() * std::cos(eps), 0.0, 1e-12);
+}
+
+TEST(OrbitModel, EclipseFractionMatchesGeometry) {
+    // Sun in the orbital plane (β = 0) at 400 km: eclipse ≈ 38 % of the orbit
+    OrbitModel orbit = OrbitModel::circular(400e3, 0.0);
+    const double T = orbit.period();
+    const int N = 2000;
+    int shadow = 0;
+    for (int i = 0; i < N; ++i) {
+        orbit.step(T / N);
+        if (orbit.inEclipse()) ++shadow;
+    }
+    const double frac = static_cast<double>(shadow) / N;
+    const double r = constants::R_EARTH + 400e3;
+    const double expected = std::asin(constants::R_EARTH / r) / constants::PI;
+    EXPECT_NEAR(frac, expected, 0.01);
+}
+
+TEST(OrbitModel, NotInEclipseOnSunlitSide) {
+    OrbitModel orbit = OrbitModel::circular(400e3);  // starts on +X, Sun on +X
+    EXPECT_FALSE(orbit.inEclipse());
+}

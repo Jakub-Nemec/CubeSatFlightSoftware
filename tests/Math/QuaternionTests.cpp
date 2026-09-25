@@ -90,3 +90,15 @@ TEST(Quaternion, NormConservationAfterManyRotations) {
     }
     EXPECT_NEAR(q.norm(), 1.0, 1e-12);
 }
+
+TEST(Quaternion, NormalizedZeroIsIdentity) {
+    const Quaternion<BodyFrame, InertialFrame> z{0, 0, 0, 0};
+    const auto n = z.normalized();
+    EXPECT_DOUBLE_EQ(n.w(), 1.0);
+    EXPECT_DOUBLE_EQ(n.x(), 0.0);
+}
+
+TEST(Quaternion, NormalizedNaNIsIdentity) {
+    const Quaternion<BodyFrame, InertialFrame> q{std::nan(""), 0, 0, 0};
+    EXPECT_DOUBLE_EQ(q.normalized().w(), 1.0);
+}

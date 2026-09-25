@@ -51,7 +51,7 @@ def load_csv(path: Path) -> pd.DataFrame:
         "ox", "oy", "oz",
         "qw", "qx", "qy", "qz",
         "qw_est", "qx_est", "qy_est", "qz_est",
-        "bx", "by", "bz",
+        "bx_est", "by_est", "bz_est",
         "mode",
     }
     missing = required - set(df.columns)
@@ -127,9 +127,9 @@ def draw_all(axes, df: pd.DataFrame) -> None:
 
     # --- [1,0] Gyro bias estimate ---
     ax = axes[1, 0]
-    ax.plot(t, df["bx"], linewidth=1.0, label="bx", color="tab:red")
-    ax.plot(t, df["by"], linewidth=1.0, label="by", color="tab:green")
-    ax.plot(t, df["bz"], linewidth=1.0, label="bz", color="tab:blue")
+    ax.plot(t, df["bx_est"], linewidth=1.0, label="bx", color="tab:red")
+    ax.plot(t, df["by_est"], linewidth=1.0, label="by", color="tab:green")
+    ax.plot(t, df["bz_est"], linewidth=1.0, label="bz", color="tab:blue")
     ax.set_title("Gyro Bias Estimate")
     ax.set_ylabel("Bias (rad/s)")
     ax.set_xlabel("Time (s)")

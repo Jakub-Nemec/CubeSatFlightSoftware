@@ -86,3 +86,69 @@ TEST(FlightLoop, StepDoesNotAllocateHeap) {
 
     EXPECT_EQ(allocs, 0L) << "step() made " << allocs << " heap allocation(s)";
 }
+
+// A step budget far below the real execution time makes every step overrun;
+// after maxConsecutiveOverruns the watchdog fires and forces SAFE_MODE.
+TEST(FlightLoop, WatchdogTripsOnRepeatedOverruns) {
+    FlightLoop::Config cfg;
+    cfg.loopRateHz = 1e12;  // 1 ps budget
+    cfg.watchdog.maxConsecutiveOverruns = 3;
+    FlightLoop loop{cfg};
+
+    loop.run(2);
+    EXPECT_EQ(loop.overruns(), 2u);
+    EXPECT_FALSE(loop.faults().hasFault(FaultType::WATCHDOG));
+    loop.run(1);
+    EXPECT_TRUE(loop.faults().hasFault(FaultType::WATCHDOG));
+    loop.step();
+    EXPECT_EQ(loop.mode(), ADCSMode::SAFE_MODE);
+}
+
+TEST(FlightLoop, TimingCheckCanBeDisabled) {
+    FlightLoop::Config cfg;
+    cfg.loopRateHz = 1e12;
+    cfg.checkTiming = false;
+    FlightLoop loop{cfg};
+    loop.run(20);
+    EXPECT_EQ(loop.overruns(), 0u);
+}
+
+TEST(FlightLoop, DisabledWheelIsNotAFailure) {
+    FlightLoop loop;
+    ASSERT_TRUE(loop.setActuatorEnabled(0, false));
+    loop.injectRWFault(0, true);
+    loop.run(5);
+    EXPECT_FALSE(loop.faults().hasFault(FaultType::WHEEL_FAILURE));
+}
+
+TEST(FlightLoop, CommandModeResetsModeTimer) {
+    FlightLoop loop;
+    loop.run(100);
+    EXPECT_GT(loop.timeInMode(), 0.5);
+    loop.commandMode(ADCSMode::SAFE_MODE);
+    EXPECT_EQ(loop.mode(), ADCSMode::SAFE_MODE);
+    EXPECT_DOUBLE_EQ(loop.timeInMode(), 0.0);
+}
+
+TEST(FlightLoop, StarTrackerFailureDoesNotForceSafeMode) {
+    FlightLoop loop;
+    loop.injectSensorFault(SensorId::STAR_TRACKER, true);
+    loop.step();
+    EXPECT_TRUE(loop.faults().hasFault(FaultType::STAR_TRACKER_FAILURE));
+    EXPECT_FALSE(loop.faultActive());
+}
+
+TEST(FlightLoop, EclipseIsReachedWithinOneOrbit) {
+    FlightLoop::Config cfg;
+    cfg.dt = 1.0;               // coarse steps are fine for geometry
+    cfg.loopRateHz = 1.0;
+    cfg.checkTiming = false;
+    FlightLoop loop{cfg};
+    bool sawEclipse = false, sawSun = false;
+    for (int i = 0; i < 5600; ++i) {
+        loop.step();
+        (loop.inEclipse() ? sawEclipse : sawSun) = true;
+    }
+    EXPECT_TRUE(sawEclipse);
+    EXPECT_TRUE(sawSun);
+}

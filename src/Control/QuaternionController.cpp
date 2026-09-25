@@ -22,8 +22,16 @@ Vector3<BodyFrame> QuaternionController::compute(
     const Vector3<BodyFrame> q_err_v{ex*sign, ey*sign, ez*sign};
 
     // PD law: τ = −Kp·q_err − Kd·ω
-    const Vector3<BodyFrame> tau_raw =
+    Vector3<BodyFrame> tau_raw =
         q_err_v * (-p_.Kp) - current.angularVelocity * p_.Kd;
+
+    // Rate-command form with slew-rate limit (see header)
+    if (p_.maxRate > 0.0 && p_.Kd > 0.0) {
+        Vector3<BodyFrame> omega_cmd = q_err_v * (-p_.Kp / p_.Kd);
+        const double n = omega_cmd.norm();
+        if (n > p_.maxRate) omega_cmd = omega_cmd * (p_.maxRate / n);
+        tau_raw = (omega_cmd - current.angularVelocity) * p_.Kd;
+    }
 
     // Output clamp
     const double mag = tau_raw.norm();

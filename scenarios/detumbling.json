@@ -1,21 +1,20 @@
 {
   "name": "Detumbling Scenario",
-  "description": "Satellite enters safe mode after launch with high tumble rate. B-Dot controller desaturates the angular velocity.",
-  "duration_s": 600,
+  "description": "Post-deployment tip-off of ~7 deg/s. The B-dot controller removes the rotation using magnetorquers only until the rate drops below the detumble threshold.",
+  "duration_s": 2400,
   "dt_s": 0.01,
-  "orbit": {
-    "altitude_m": 400000,
-    "type": "circular"
-  },
+  "orbit": { "type": "circular", "altitude_m": 400000, "inclination_deg": 51.6 },
   "initial_state": {
-    "angular_velocity_rad_s": [0.5, -0.3, 0.4],
+    "angular_velocity_rad_s": [0.10, -0.06, 0.05],
     "attitude_quat_wxyz": [1.0, 0.0, 0.0, 0.0]
   },
   "initial_mode": "DETUMBLING",
   "fault_injections": [],
   "success_criteria": {
-    "final_omega_norm_max_rad_s": 0.05,
-    "mode_must_reach": "SAFE_MODE"
+    "mode_must_reach": "SAFE_MODE",
+    "mode_reached_by_s": 2000,
+    "final_omega_norm_max_rad_s": 0.02,
+    "state_must_be_finite": true
   },
   "telemetry_output": "telemetry/detumbling.csv"
 }

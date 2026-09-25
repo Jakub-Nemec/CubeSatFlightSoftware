@@ -1,9 +1,8 @@
 #include "ADCSManager.h"
-#include <cstring>
 
 namespace cubesat {
 
-ADCSManager::ADCSManager(FlightLoop::Config cfg) : loop_(cfg) {}
+ADCSManager::ADCSManager(const FlightLoop::Config& cfg) : loop_(cfg) {}
 
 bool ADCSManager::step() {
     ++ticks_;
@@ -18,11 +17,8 @@ void ADCSManager::setTargetAttitude(const Quaternion<BodyFrame, InertialFrame>& 
     loop_.setTargetAttitude(q);
 }
 
-void ADCSManager::injectSensorFault(const char* sensor, bool failed) {
-    if (std::strcmp(sensor, "gyro") == 0)
-        loop_.injectGyroFault(failed);
-    else if (std::strcmp(sensor, "mag") == 0)
-        loop_.injectMagFault(failed);
+void ADCSManager::injectSensorFault(SensorId sensor, bool failed) {
+    loop_.injectSensorFault(sensor, failed);
 }
 
 void ADCSManager::injectWheelFault(int axis, bool failed) {

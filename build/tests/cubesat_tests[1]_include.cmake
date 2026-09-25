@@ -1,5 +1,0 @@
-if(EXISTS "/Users/kjoko/Developer/Project/CubeSat-Flight-Software/build/tests/cubesat_tests[1]_tests.cmake")
-  include("/Users/kjoko/Developer/Project/CubeSat-Flight-Software/build/tests/cubesat_tests[1]_tests.cmake")
-else()
-  add_test(cubesat_tests_NOT_BUILT cubesat_tests_NOT_BUILT)
-endif()

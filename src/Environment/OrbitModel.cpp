@@ -17,7 +17,6 @@ struct OrbState {
     OrbState operator*(double s) const noexcept {
         return {rx*s, ry*s, rz*s, vx*s, vy*s, vz*s};
     }
-    friend OrbState operator*(double s, const OrbState& o) noexcept { return o * s; }
 };
 
 OrbState twoBodyDeriv(const OrbState& x, double /*t*/) {
@@ -56,12 +55,20 @@ void OrbitModel::step(double dt) {
 }
 
 Vector3<InertialFrame> OrbitModel::sunDirectionECI() const noexcept {
-    // Simplified: Sun moves around Earth once per year in the ecliptic plane.
-    // Assume ecliptic = equatorial for this model (good to ~23.4 deg).
-    using namespace constants;
-    const double omega_sun = TWO_PI / (365.25 * 24.0 * 3600.0);  // rad/s
-    const double angle = omega_sun * t_;
-    return {std::cos(angle), std::sin(angle), 0.0};
+    constexpr double omega_sun = TWO_PI / (365.25 * 24.0 * 3600.0);  // rad/s
+    constexpr double obliquity = 23.44 * DEG2RAD;
+    const double lambda = omega_sun * t_;  // ecliptic longitude of the Sun
+    return {std::cos(lambda),
+            std::sin(lambda) * std::cos(obliquity),
+            std::sin(lambda) * std::sin(obliquity)};
+}
+
+bool OrbitModel::inEclipse() const noexcept {
+    const Vector3<InertialFrame> s = sunDirectionECI();
+    const double along = r_.dot(s);
+    if (along >= 0.0) return false;                     // on the sunlit side
+    const Vector3<InertialFrame> perp = r_ - s * along;  // distance from Earth–Sun line
+    return perp.norm() < R_EARTH;
 }
 
 double OrbitModel::period() const noexcept {

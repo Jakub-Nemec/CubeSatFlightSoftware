@@ -23,8 +23,11 @@ import pandas as pd
 # Constants
 # ---------------------------------------------------------------------------
 MODE_NAMES = {0: "DETUMBLING", 1: "SAFE", 2: "COARSE", 3: "FINE"}
-OMEGA_DETUMBLE_THRESHOLD = 0.05   # rad/s
+OMEGA_DETUMBLE_THRESHOLD = 0.02   # rad/s (ModeThresholds::detumbleExitRate)
 ATTITUDE_EKF_THRESHOLD = 5.0      # degrees
+# Bit i of the fault_mask column = FaultType value i + 1 (see FaultManager.h)
+FAULT_BITS = ["GYRO_FAILURE", "MAG_FAILURE", "SUN_FAILURE", "WHEEL_SATURATED",
+              "WHEEL_FAILURE", "WATCHDOG", "STAR_TRACKER_FAILURE"]
 DEFAULT_CSV = Path(__file__).resolve().parent.parent / "telemetry" / "telemetry.csv"
 
 # ANSI colour codes (gracefully disabled if stdout is not a TTY)
@@ -71,6 +74,11 @@ def load_csv(path: Path) -> pd.DataFrame:
     return df
 
 
+def decode_fault_mask(mask: int) -> str:
+    names = [name for i, name in enumerate(FAULT_BITS) if mask & (1 << i)]
+    return ", ".join(names) if names else "none"
+
+
 def omega_magnitude(df: pd.DataFrame) -> np.ndarray:
     return np.sqrt(df["ox"] ** 2 + df["oy"] ** 2 + df["oz"] ** 2)
 
@@ -112,17 +120,18 @@ def collect_events(df: pd.DataFrame) -> list[tuple[float, str, str]]:
                 f"Mode transition  {prev_name} → {curr_name}",
             ))
 
-    # --- Fault events ---
+    # --- Fault events (raised and cleared edges) ---
+    masks = df["fault_mask"].values if "fault_mask" in df.columns else None
     for i in range(len(df)):
-        if int(faults[i]) == 1:
-            # Only log leading edge (0→1) or first occurrence at row 0
-            prev_fault = int(faults[i - 1]) if i > 0 else 0
-            if prev_fault == 0:
-                events.append((
-                    float(timestamps[i]),
-                    "FAULT",
-                    "Fault flag raised  (fault = 1)",
-                ))
+        prev_fault = int(faults[i - 1]) if i > 0 else 0
+        curr_fault = int(faults[i])
+        if curr_fault == prev_fault:
+            continue
+        if curr_fault == 1:
+            detail = f"  [{decode_fault_mask(int(masks[i]))}]" if masks is not None else ""
+            events.append((float(timestamps[i]), "FAULT", f"Fault flag raised{detail}"))
+        else:
+            events.append((float(timestamps[i]), "FAULT", "Fault cleared"))
 
     # --- Detumbling completion ---
     detumble_indices = np.where(omega < OMEGA_DETUMBLE_THRESHOLD)[0]

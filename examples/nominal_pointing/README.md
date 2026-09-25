@@ -1,19 +1,21 @@
 # Nominal Pointing Example
 
-Satellite in FINE_POINTING mode: EKF converged, quaternion controller maintaining
-target attitude over one orbit segment without faults.
+Complete fault-free mission: detumbling, EKF convergence, a 90° slew to the target
+attitude and fine pointing through eclipses.
 
 ## Scenario
 
-- **Altitude**: 500 km circular
-- **Duration**: 600 s (10 min)
-- **Controller**: QuaternionController (PD, shortest-path)
-- **Estimator**: EKF (magnetometer + sun sensor)
+- **Orbit**: 500 km sun-synchronous (97.4°)
+- **Duration**: 4800 s
+- **Target**: 90° about body Z (`[0.7071, 0, 0, 0.7071]`)
+- **Controller**: rate-limited quaternion PD on reaction wheels + magnetic momentum dumping
+- **Estimator**: MEKF with magnetometer, Sun sensor and star tracker
 
 ## Success criteria
 
-- Orbit radius drift < 0.1 % over 10 min
-- Attitude error < 5° at all times
+- FINE_POINTING reached by t = 3000 s and held to the end
+- True pointing error < 0.5° while in FINE_POINTING (after 60 s settling) — typically ≈ 0.15°
+- Orbit radius drift < 0.1 %
 - Zero scheduler overruns
 
 ## Run

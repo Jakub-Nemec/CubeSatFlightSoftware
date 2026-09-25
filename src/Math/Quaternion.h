@@ -83,8 +83,11 @@ public:
         return std::sqrt(w_*w_ + x_*x_ + y_*y_ + z_*z_);
     }
 
+    // Unit quaternion.  A (near-)zero or non-finite quaternion does not
+    // represent a rotation; identity is returned instead of NaNs.
     [[nodiscard]] Quaternion normalized() const noexcept {
         const double n = norm();
+        if (!(n > 1e-300) || !std::isfinite(n)) return identity();
         return {w_/n, x_/n, y_/n, z_/n};
     }
 
